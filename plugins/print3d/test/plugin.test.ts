@@ -7,7 +7,7 @@ import { uiContributions } from '@maocode/runtime-contracts/ui'
 import { SqlitePlatform } from '@maocode/storage-sqlite'
 import { workspaceRoot } from '@maocode/tools-core/contracts'
 import { Effect, FileSystem, Path } from 'effect'
-import { print3dConfigure, print3dModels, print3dSetup, print3dSlice, print3dSliceView } from '../src/contracts.ts'
+import { print3dConfigure, print3dFiles, print3dModels, print3dSetup, print3dSlice, print3dSliceView } from '../src/contracts.ts'
 import { print3dPlugin } from '../src/index.ts'
 import { testPrintersPlugin } from './printers-fixture.ts'
 
@@ -180,6 +180,49 @@ describe('print3d through the kernel', () => {
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   )
 
+  it.effect('lists the workspace models newest first, ignored folders included, dependency folders and other files left out', () =>
+    Effect.gen(function* () {
+      const { database, profiles } = yield* harness
+      const fs = yield* FileSystem.FileSystem
+      const path = yield* Path.Path
+      const workspace = yield* fs.makeTempDirectoryScoped()
+      const write = (relative: string, at: number) =>
+        Effect.gen(function* () {
+          const file = path.join(workspace, relative)
+          yield* fs.makeDirectory(path.dirname(file), { recursive: true })
+          yield* fs.writeFileString(file, 'solid x\nendsolid x\n')
+          yield* fs.utimes(file, new Date(at), new Date(at))
+        })
+      yield* write('parts/box.stl', 1_000_000)
+      yield* write('.tmp/impressions/plate.gcode.3mf', 3_000_000)
+      yield* write('parts/lid.3MF', 2_000_000)
+      yield* write('node_modules/pkg/fixture.stl', 4_000_000)
+      yield* write('notes.md', 5_000_000)
+      const root = definePlugin({
+        id: 'test-workspace',
+        version: '1.0.0',
+        operations: [workspaceRoot],
+        setup: Effect.succeed([contribute(workspaceRoot).impl({ name: 'test', strength: 'default', run: () => Effect.succeed({ root: workspace }) })]),
+      })
+      yield* Effect.gen(function* () {
+        const kernel = yield* makeKernel([root, plugin(profiles)])
+        const listed = yield* kernel.invoke(print3dFiles, {})
+        assert.deepStrictEqual(
+          listed.files.map(file => file.path),
+          ['.tmp/impressions/plate.gcode.3mf', 'parts/lid.3MF', 'parts/box.stl'].map(relative => path.join(workspace, relative)),
+        )
+        assert.strictEqual(listed.files[0]?.name, 'plate.gcode.3mf')
+        assert.isFalse(listed.truncated)
+        const first = yield* kernel.invoke(print3dFiles, { limit: 1 })
+        assert.deepStrictEqual(
+          first.files.map(file => file.name),
+          ['plate.gcode.3mf'],
+        )
+        assert.isTrue(first.truncated)
+      }).pipe(Effect.provide(SqlitePlatform.node({ filename: database })))
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  )
+
   it.effect('declares its panel, tool rows and transcript cards as data, and works beside a printers provider or without one', () =>
     Effect.gen(function* () {
       const { database, root, profiles } = yield* harness
@@ -198,6 +241,9 @@ describe('print3d through the kernel', () => {
           'ToolView:print3d.view.print3d.slice',
           'ToolView:print3d.view.print3d.sliceView',
         ])
+        const view = ours.find(entry => entry._tag === 'PageCommand')
+        assert.isTrue(view?._tag === 'PageCommand' && view.palette === undefined, 'no palette row without a path: it could only be refused')
+        assert.strictEqual(view?._tag === 'PageCommand' ? view.rows?.operation : undefined, print3dFiles.id, 'one palette row per model file')
         const missing = yield* Effect.flip(alone.invoke(printersList, {}))
         assert.isDefined(missing, 'with no printers plugin the contract is simply not served: the dialog names the next step')
 

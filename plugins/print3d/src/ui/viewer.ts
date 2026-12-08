@@ -233,7 +233,9 @@ export class LoadModel extends Command.Service<LoadModel>()('print3d-island/Load
         Effect.gen(function* () {
           const path = params[viewerPathParam] ?? ''
           if (path === '')
-            return ViewerMessage.Failed({ message: 'No model file: open a .stl, .3mf or .obj from a link in the thread, or ⌘K › Open a 3D model.' })
+            return ViewerMessage.Failed({
+              message: 'No model file: open a .stl, .3mf or .obj from a link in the thread, or type 3d in ⌘K to list the workspace’s models.',
+            })
           // A sliced file is read by the Sliced tab (`print3d.sliceView`), not as a model.
           if (isSlicePath(path))
             return ViewerMessage.Loaded({

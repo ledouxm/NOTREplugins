@@ -38,7 +38,17 @@ export const viewModelCommand = {
   authority: 'any',
   readOnly: true,
   run: { _tag: 'OpenPanel', kind: 'print3d.viewer', params: { threadId: '{input.threadId}', path: '{input.path}' } },
-  palette: [{ label: 'Open a 3D model…', keywords: '3d stl 3mf obj mesh print slice', input: {}, onQuery: true }],
+  // One row per model file of the focused thread's workspace (`print3d.files`), for a query that names a 3D word: a row
+  // with no path had nothing to open.
+  rows: {
+    operation: 'print3d.files',
+    input: { thread: '{threadId}' },
+    list: 'files',
+    keywords: 'open 3d model view stl 3mf obj mesh print slice gcode',
+    label: ['Open {name} in 3D'],
+    runWith: { path: '{path}' },
+  },
+  needsThread: true,
 } satisfies UiContribution
 
 /**

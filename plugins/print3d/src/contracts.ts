@@ -249,6 +249,32 @@ export const print3dModels = defineOperation({
   error: Print3dFileRefused,
 })
 
+/** One model or sliced file `print3d.files` found: its path as the 3D view opens it, and its file name. */
+export const ModelFile = Schema.Struct({ path: Schema.String, name: Schema.String })
+export type ModelFile = typeof ModelFile.Type
+
+/**
+ * The model files of a workspace, for the palette's `Open <file> in 3D` rows and an agent looking for a part. Unlike
+ * `fs.glob` it also looks in ignored folders (`.tmp/`, where slices and scratch parts land), but never in dependency or
+ * build folders.
+ */
+export const print3dFiles = defineOperation({
+  id: 'print3d.files',
+  kind: 'query',
+  description:
+    'Lists the 3D model and sliced files (`.stl`, `.3mf`, `.obj`, `.gcode.3mf`) of the workspace, newest first, with their path and name; it also looks in ignored folders such as `.tmp/` but skips `node_modules`, `.git`, `.jj` and build output. `thread` lists that thread’s workspace when the call carries no thread of its own (the web page). Read-only.',
+  input: Schema.Struct({
+    thread: Schema.optionalKey(
+      Schema.Trimmed.check(Schema.isNonEmpty()).annotate({
+        description: 'A thread whose workspace to list, for a caller without a thread of its own (the web page); an agent keeps its own.',
+      }),
+    ),
+    limit: Schema.optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 500 }))),
+  }),
+  output: Schema.Struct({ files: Schema.Array(ModelFile), truncated: Schema.Boolean }),
+  error: Print3dFileRefused,
+})
+
 /** A setup as the caller states it: every field optional, the stored setup and the defaults fill the rest. */
 const SetupFields = {
   printer: Schema.optionalKey(

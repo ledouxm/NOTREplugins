@@ -1,4 +1,4 @@
-import { contribute, CurrentInvocation, definePlugin, whenLoaded, type Kernel } from '@maocode/kernel'
+import { contribute, CurrentInvocation, definePlugin, whenLoaded, withInvocation, type Kernel } from '@maocode/kernel'
 import { exposeTools } from '@maocode/mcp/contracts'
 import { serveUiFolder } from '@maocode/docklayout/serve-ui'
 import { contributeUi } from '@maocode/runtime-contracts/ui'
@@ -9,6 +9,7 @@ import { ChildProcessSpawner } from 'effect/process'
 import { SqlClient } from 'effect/sql'
 import {
   type MeshPart,
+  type ModelFile,
   Print3dConfigureRefused,
   Print3dFileRefused,
   type Print3dModel,
@@ -18,6 +19,7 @@ import {
   type SliceOutcome,
   type SliceView,
   print3dConfigure,
+  print3dFiles,
   print3dModels,
   print3dSetup,
   print3dSlice,
@@ -127,11 +129,19 @@ const summaryOf = (before: Chosen | undefined, after: Chosen, labels: (key: stri
  * slicing writes `<name>.gcode.3mf` beside the model and sends nothing to a printer (that is the `printers` plugin's
  * job, through its own operation, which the Print… dialog calls by contract).
  */
+/** Folders a model file never lives in, or that hold thousands of files nobody prints. */
+const skippedFolders = new Set(['node_modules', '.git', '.jj', '.hg', '.svn', 'dist', 'build', 'target', '.cache', '.direnv', '.venv', '.next', '.turbo'])
+const modelFileName = /\.(stl|3mf|obj)$/iu
+/** `name.ext` with a short extension: a file, not worth a stat to find out. */
+const fileLike = /^[^.].*\.[A-Za-z0-9]{1,5}$/u
+const maxListedFolders = 3000
+const maxListedDepth = 8
+
 export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
   definePlugin({
     id: 'print3d',
     version: '0.2.0',
-    operations: [print3dModels, print3dSetup, print3dConfigure, print3dSlice, print3dSliceView],
+    operations: [print3dModels, print3dFiles, print3dSetup, print3dConfigure, print3dSlice, print3dSliceView],
     setup: Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem
       const path = yield* Path.Path
@@ -472,6 +482,64 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
         return { absolute: located.absolute, bytes }
       })
 
+      /**
+       * The model files under the thread's workspace, newest first. Ignored folders are walked too (slices land in
+       * `.tmp/`), dependency and build folders are not; an entry named like a file (`a.ts`) is not opened as a folder,
+       * so the walk stats only folders, model files and names without an extension.
+       */
+      const listFiles = Effect.fn('print3d list files')(function* (input: { readonly thread?: string; readonly limit?: number }) {
+        const invocation = yield* CurrentInvocation
+        const scoped =
+          input.thread === undefined || invocation.scope.thread !== undefined
+            ? invocation
+            : { ...invocation, scope: { ...invocation.scope, thread: input.thread } }
+        const root = yield* resolve('.', 'read').pipe(
+          withInvocation(scoped),
+          Effect.mapError(error => refused('.', error)),
+        )
+        const limit = input.limit ?? 50
+        const found: Array<ModelFile & { readonly at: number }> = []
+        const folders: Array<{ readonly absolute: string; readonly depth: number }> = [{ absolute: root.absolute, depth: 0 }]
+        const entriesOf = (folder: { readonly absolute: string; readonly depth: number }) =>
+          fs.readDirectory(folder.absolute).pipe(
+            Effect.orElseSucceed(() => []),
+            Effect.map(names => names.filter(name => modelFileName.test(name) || !(skippedFolders.has(name) || fileLike.test(name)))),
+            Effect.flatMap(names =>
+              Effect.forEach(
+                names,
+                name => {
+                  const absolute = path.join(folder.absolute, name)
+                  return fs.stat(absolute).pipe(
+                    Effect.option,
+                    Effect.map(info => ({ name, absolute, info })),
+                  )
+                },
+                { concurrency: 16 },
+              ),
+            ),
+          )
+        let opened = 0
+        // One folder after another, breadth first: the next ones are only known once this one is read.
+        // oxlint-disable-next-line effect-antislop/no-sequential-effect-yield-in-loop -- each folder adds the folders the walk reads next
+        for (const folder of folders) {
+          if (opened === maxListedFolders) break
+          opened += 1
+          for (const { name, absolute, info } of yield* entriesOf(folder)) {
+            if (info._tag === 'None') continue
+            if (info.value.type === 'Directory') {
+              if (folder.depth + 1 < maxListedDepth) folders.push({ absolute, depth: folder.depth + 1 })
+            } else if (modelFileName.test(name) && info.value.type === 'File')
+              found.push({ path: absolute, name, at: info.value.mtime._tag === 'Some' ? info.value.mtime.value.getTime() : 0 })
+          }
+        }
+        yield* Effect.annotateCurrentSpan({ 'print3d.folders': opened, 'print3d.files': found.length })
+        found.sort((a, b) => b.at - a.at)
+        return {
+          files: found.slice(0, limit).map(file => ({ path: file.path, name: file.name })),
+          truncated: found.length > limit || opened < folders.length,
+        }
+      })
+
       const readModel = Effect.fn('print3d read model')(function* (input: string): Effect.fn.Return<Print3dModel, Print3dFileRefused, Kernel> {
         const { absolute, bytes } = yield* readBytes(input)
         const parsed = yield* Effect.tryPromise({
@@ -596,6 +664,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
         ...ui,
         contributeUi({ plugin: 'print3d', entries: [viewerPanel, viewModelCommand, modelPathOpener, ...print3dToolViews, ...print3dToolCards] }),
         contribute(print3dModels).impl({ name: 'viewer', strength: 'default', run: input => readModel(input.path) }),
+        contribute(print3dFiles).impl({ name: 'walk', strength: 'default', run: listFiles }),
         contribute(print3dSetup).impl({ name: 'stored', strength: 'default', run: input => setupOf(input) }),
         contribute(print3dConfigure).impl({ name: 'stored', strength: 'default', run: input => configure(input) }),
         contribute(print3dSlice).impl({ name: 'orca', strength: 'default', run: runSlice }),
@@ -618,6 +687,16 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
                           '{name} — {format}, {triangles} triangles in {parts|count} part(s)',
                           { status: 'open it in the 3D view: mao page print3d.view path={path}' },
                         ],
+                      },
+                    },
+                    {
+                      _tag: 'Tool',
+                      operation: print3dFiles.id,
+                      title: 'List the 3D model files',
+                      cli: { capabilities: [] },
+                      render: {
+                        _tag: 'Text',
+                        lines: [{ each: 'files', lines: ['{path}'] }, { status: 'open one in the 3D view: mao page print3d.view path=<path>' }],
                       },
                     },
                     {
