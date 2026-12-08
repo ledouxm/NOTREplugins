@@ -9,6 +9,8 @@ const fromRoot = ['effect', '@effect/platform-node', '@effect/sql-sqlite-node', 
 export default defineConfig({
   resolve: { dedupe: fromRoot },
   test: {
+    // Loaded through the link, `@effect/vitest` would get a vitest runner of its own and its `describe` finds no suite.
+    server: { deps: { inline: ['@effect/vitest'] } },
     include: ['plugins/*/test/**/*.test.ts'],
     testTimeout: 10_000,
   },
