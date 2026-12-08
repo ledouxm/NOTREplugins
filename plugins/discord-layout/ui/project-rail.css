@@ -1,16 +1,13 @@
 .\31 id3anh{font:inherit}
 .dn5cev{padding:var(--mao-space-0)}
-.hwgn9f{border-color:var(--mao-color-bg-sidebar)}
 .\31 uawl51{border-color:var(--mao-color-border-strong)}
 .\31 vpz4x0{border-radius:var(--mao-radius-full)}
 .x87fs{border-radius:var(--mao-radius-lg)}
 .x8fb18{border-radius:var(--mao-radius-md)}
 .\31 tw1qrg{border-radius:var(--mao-radius-sm)}
 .i0869a{border-style:dashed}
-.\31 66ylcu{border-style:solid}
 .qgkpy1{border-width:0}
 .\31 dwo3l1{border-width:1px}
-.\31 fneeit{border-width:2px}
 .\34 2wgnl{flex:1}
 .npwczx{flex:none}
 .\31 j0v7{gap:var(--mao-space-0-25)}
@@ -73,9 +70,7 @@
 .\38 f77xh{border-top-right-radius:sm}
 .\31 au4j2w{border-top-style:solid}
 .\31 tuf39g{border-top-width:1px}
-.n3hj96{bottom:-3px}
 .\34 ukrrx{bottom:-5px}
-.\31 fm4qv6{height:10px}
 .\31 cg67gh{height:24px}
 .\31 vggvkx{height:2px}
 .\31 p3106f{height:40px}
@@ -84,12 +79,10 @@
 .\31 lzj7lr{left:8px}
 .zodbq2{min-height:44px}
 .kq6p91{min-width:0}
-.fo5ch2{right:-3px}
 .vmat4{right:-5px}
 .\31 a5h9ax{right:8px}
 .m8h2gw{top:50%}
 .\31 xne16f{width:100%}
-.nwwcx7{width:10px}
 .\31 1proe4{width:24px}
 .ph3e4w{width:40px}
 .\38 b85eg{width:4px}
@@ -111,4 +104,4 @@
 .\39 8f10g[data-pill="current"]{height:32px}
 .cj7wb2[data-pill="hover"]{height:0px}
 @media (hover: hover){.\31 wa5j87:is(:hover, [data-hover]) > [data-pill="hover"]{height:20px}}
-@media (hover: hover){.\36 plop:is(:hover, [data-hover]) > [data-pill="unread"]{height:20px}}
+@media (hover: hover){.wxlc0p:is(:hover, [data-hover]) > [data-pill="working"]{height:20px}}

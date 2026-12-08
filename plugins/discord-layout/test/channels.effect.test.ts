@@ -15,7 +15,7 @@ import { archivedRow, channelHead, discordLayoutEntries } from '../src/ui-metada
  */
 
 const maocode = '/h/dev/maocode'
-const counts = { all: 5, archived: 2, pinned: 0, done: 1, unread: 3, working: 1, attention: 0 }
+const counts = { all: 5, archived: 2, pinned: 0, done: 1, unread: 3, answered: 0, working: 1, attention: 0 }
 
 describe('the Discord layout', () => {
   it('fills the rail, the head and the foot the shell and the list leave for it, from its prebuilt islands', () => {

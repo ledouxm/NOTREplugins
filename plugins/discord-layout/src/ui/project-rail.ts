@@ -17,16 +17,16 @@ import { ThreadRow } from '@maocode/threads/thread-list-helpers'
 
 /**
  * The project rail (owner 2026-12-07, after DSH's Discord shell): under the left rail's tools and its +, one tile per
- * project as Discord draws its servers. A tile wears the project's initials in its tone, a green mark while a turn runs
- * there, Discord's white pill at the rail's edge while it holds unread threads (the chosen project's pill is tall) and
- * Discord's red mention badge counting the threads blocked on the person (an approval, a question). Home (every
- * project) comes first, its badge counting every blocked thread, and Add project last. A tile dragged onto another, or
+ * project as Discord draws its servers. A tile wears the project's initials in its tone, Discord's white pill at the
+ * rail's edge while a turn runs there (the chosen project's pill is tall) and Discord's red badge counting the threads
+ * whose turn ended with a reply the person has not read (owner 2026-12-10). Home (every project) comes first, its pill
+ * and badge over every project, and Add project last. A tile dragged onto another, or
  * moved with Alt+↑/↓, changes the order for every device (`projects.move`). A pick narrows the thread list to that project
  * (`ListUrl.pick`, the list's own `p.threads.project`) and shows the list, which then reads as the project's
  * channels (`channel-head.ts`, `archived-row.ts`). On a phone the same projects are rows of the menu (`compact: 'false'`).
  *
  * Reads only `projects.list` and `threads.counts`; the counts are read again when a thread changes or a turn starts or
- * ends, never on a timer.
+ * ends, or a read moves the person's place, never on a timer.
  */
 
 const ProjectPicker = Component.lazy('ProjectPicker', () => import('@maocode/threads/project-picker').then(module => module.ProjectPicker))
@@ -35,8 +35,17 @@ const ProjectPicker = Component.lazy('ProjectPicker', () => import('@maocode/thr
 const countConcurrency = 6
 
 const Project = Schema.Struct({ path: Schema.String, name: Schema.String, position: Schema.NullOr(Schema.Number) })
-const Marks = Schema.Struct({ working: Schema.Number, unread: Schema.Number, attention: Schema.Number })
+const Marks = Schema.Struct({ working: Schema.Number, answered: Schema.Number })
 const Half = Schema.Literals(['before', 'after'])
+
+/**
+ * What a tile wears (owner 2026-12-10): the white pill tall when the project is chosen, short while a turn runs there,
+ * hidden otherwise; the red badge counts the threads whose turn ended with a reply the person has not read.
+ */
+export const tileMarks = (marks: typeof Marks.Type | undefined, current: boolean) => ({
+  pill: current ? ('current' as const) : (marks?.working ?? 0) > 0 ? ('working' as const) : ('hover' as const),
+  badge: marks?.answered ?? 0,
+})
 
 /** The drag's payload type: a project tile's path. */
 const dragType = 'application/x-maocode-project'
@@ -79,7 +88,7 @@ export class Configure extends Command.Service<Configure>()('discord-layout/rail
   )
 }
 
-/** The known projects, by name, and each one's running and unread threads. A newer read cancels an older one. */
+/** The known projects, by name, and each one's running and answered threads. A newer read cancels an older one. */
 export class LoadProjects extends Command.Service<LoadProjects>()('discord-layout/rail/Load', { args: {}, success: ProjectRailMessage, mode: 'switch' }) {
   static readonly layer = this.toLayer(
     Effect.map(
@@ -90,14 +99,14 @@ export class LoadProjects extends Command.Service<LoadProjects>()('discord-layou
           // A stable order (Discord keeps a server where it was): where the person dragged it, else by name, never by
           // last use, so a tile never jumps.
           const ordered = projects.map(project => ({ path: project.path, name: project.name, position: project.position })).toSorted(byPlacement)
-          // `''` is Home: every thread, its badge the blocked ones anywhere.
+          // `''` is Home: every thread, its pill and badge over every project.
           const counted = yield* Effect.forEach(
             [{ path: '' }, ...ordered],
             project =>
               client.invoke(threadsCounts, project.path === '' ? {} : { project: project.path }).pipe(
-                Effect.map(counts => [project.path, { working: counts.working, unread: counts.unread, attention: counts.attention }] as const),
+                Effect.map(counts => [project.path, { working: counts.working, answered: counts.answered }] as const),
                 // A project the server cannot count wears no mark, never a zero it did not read.
-                Effect.orElseSucceed(() => [project.path, { working: 0, unread: 0, attention: 0 }] as const),
+                Effect.orElseSucceed(() => [project.path, { working: 0, answered: 0 }] as const),
               ),
             { concurrency: countConcurrency },
           )
@@ -125,7 +134,7 @@ export class MoveProject extends Command.Service<MoveProject>()('project-rail/Mo
   )
 }
 
-/** A thread made, moved or archived anywhere, or a turn starting or ending: the marks may have changed. */
+/** A thread made, moved, archived or read anywhere, or a turn starting or ending: the marks may have changed. */
 const changes = Stream.unwrap(KernelClient.use(client => Effect.succeed(client.stream(threadsWatch, {})))).pipe(
   Stream.filter(event => event._tag !== 'Snapshot'),
   Stream.map(() => undefined),
@@ -152,7 +161,7 @@ const styles = {
     justifyContent: 'center',
     width: '100%',
     // Only where a pointer hovers (plans/17 WB6): a tap would leave the pill grown on a phone.
-    _hover: { '& > [data-pill="hover"]': { height: '20px' }, '& > [data-pill="unread"]': { height: '20px' } },
+    _hover: { '& > [data-pill="hover"]': { height: '20px' }, '& > [data-pill="working"]': { height: '20px' } },
   }),
   // Discord's server icon: a square with soft corners (DSH's small radii), the project's initials in its tone.
   tile: css.class({
@@ -183,7 +192,7 @@ const styles = {
   toneAccent: css.class({ backgroundColor: 'accent-subtle', color: 'accent-ink' }),
   toneSuccess: css.class({ backgroundColor: 'success-subtle', color: 'success-ink' }),
   toneWarning: css.class({ backgroundColor: 'warning-subtle', color: 'warning-ink' }),
-  // Discord's pill at the rail's edge: short for unread, taller under the pointer, tall for the chosen project.
+  // Discord's pill at the rail's edge: short while a turn runs, taller under the pointer, tall for the chosen project.
   pill: css.class({
     position: 'absolute',
     top: '50%',
@@ -211,21 +220,8 @@ const styles = {
     '&[data-drop-line="before"]': { top: '-4px' },
     '&[data-drop-line="after"]': { bottom: '-4px' },
   }),
-  // Discord's mention badge: red, at the tile's foot, cut out of the rail's fill.
+  // Discord's red badge: the answered threads, at the tile's foot, cut out of the rail's fill.
   badge: css.class({ position: 'absolute', right: '-5px', bottom: '-5px', outlineWidth: '3px', outlineStyle: 'solid', outlineColor: 'bg-sidebar' }),
-  // A turn runs there: a green dot at the tile's foot, cut out of the rail's fill as Discord's status dot is.
-  working: css.class({
-    position: 'absolute',
-    right: '-3px',
-    bottom: '-3px',
-    width: '10px',
-    height: '10px',
-    borderWidth: '2px',
-    borderStyle: 'solid',
-    borderColor: 'bg-sidebar',
-    borderRadius: 'full',
-    backgroundColor: 'success',
-  }),
   addTile: css.class({
     display: 'grid',
     placeItems: 'center',
@@ -363,8 +359,7 @@ export const ProjectRailNoDeps = Def.make({
       const marks = model.marks[project.path]
       const notes = [
         ...(marks !== undefined && marks.working > 0 ? [`${marks.working} running`] : []),
-        ...(marks !== undefined && marks.unread > 0 ? [`${marks.unread} unread`] : []),
-        ...(marks !== undefined && marks.attention > 0 ? [`${marks.attention} waiting for you`] : []),
+        ...(marks !== undefined && marks.answered > 0 ? [`${marks.answered} new ${marks.answered === 1 ? 'reply' : 'replies'}`] : []),
       ]
       return notes.length === 0 ? project.name : `${project.name}, ${notes.join(', ')}`
     }
@@ -403,11 +398,8 @@ export const ProjectRailNoDeps = Def.make({
                   .attr('aria-hidden', 'true')
                   .children(ThreadRow.initialsOf(project.name)),
                 h.span.class(classes(styles.rowName, truncate)).children(project.name),
-                marks !== undefined && marks.attention > 0
-                  ? h.span.class(CountBadge.pill).attr('data-tone', 'danger').attr('data-project-attention', '').children(CountBadge.text(marks.attention))
-                  : null,
-                marks !== undefined && marks.unread > 0
-                  ? h.span.class(CountBadge.pill).attr('data-tone', 'accent').children(CountBadge.text(marks.unread))
+                marks !== undefined && marks.answered > 0
+                  ? h.span.class(CountBadge.pill).attr('data-tone', 'danger').attr('data-project-answered', '').children(CountBadge.text(marks.answered))
                   : null,
                 marks !== undefined && marks.working > 0 ? h.span.class(styles.rowDot).attr('aria-hidden', 'true') : null,
               )
@@ -419,15 +411,14 @@ export const ProjectRailNoDeps = Def.make({
       readonly label: string
       readonly tip: string
       readonly current: boolean
-      readonly unread: boolean
-      readonly working: boolean
-      readonly attention: number
+      readonly marks: typeof Marks.Type | undefined
       /** A project tile: it drags and takes drops. */
       readonly movable: boolean
       readonly tone: string | false
       readonly face: View.Content<ProjectRailMessage, KernelClient>
       readonly onPick: ProjectRailMessage
     }) => {
+      const worn = tileMarks(options.marks, options.current)
       const over = model.over !== null && model.over.onto === options.key ? model.over.half : null
       const host = h.div.key(options.key).class(styles.tileHost)
       const movable = options.movable
@@ -465,21 +456,19 @@ export const ProjectRailNoDeps = Def.make({
           )
           .children(
             options.face,
-            options.attention > 0
+            worn.badge > 0
               ? h.span
                   .class(classes(CountBadge.pill, styles.badge))
                   .attr('data-tone', 'danger')
-                  .attr('data-project-attention', '')
+                  .attr('data-project-answered', '')
                   .attr('aria-hidden', 'true')
-                  .children(CountBadge.text(options.attention))
-              : options.working
-                ? h.span.class(styles.working).attr('data-project-working', '').attr('aria-hidden', 'true')
-                : null,
+                  .children(CountBadge.text(worn.badge))
+              : null,
           ),
         h.span
           .class(styles.pill)
           .attr('aria-hidden', 'true')
-          .attr('data-pill', options.current ? 'current' : options.unread ? 'unread' : 'hover'),
+          .attr('data-pill', worn.pill),
         over === null ? null : h.span.class(styles.dropLine).attr('data-drop-line', over).attr('aria-hidden', 'true'),
       )
     }
@@ -492,12 +481,10 @@ export const ProjectRailNoDeps = Def.make({
       .children(
         tile({
           key: 'home',
-          label: (model.marks['']?.attention ?? 0) > 0 ? `All projects, ${model.marks['']?.attention} waiting for you` : 'All projects',
+          label: label({ path: '', name: 'All projects', position: null }),
           tip: 'All projects',
           current: model.current === '',
-          unread: false,
-          working: false,
-          attention: model.marks['']?.attention ?? 0,
+          marks: model.marks[''],
           movable: false,
           tone: false,
           face: h.span.class(iconMasks.home).attr('data-glyph', '').attr('aria-hidden', 'true'),
@@ -510,9 +497,7 @@ export const ProjectRailNoDeps = Def.make({
             label: label(project),
             tip: label(project),
             current: model.current === project.path,
-            unread: marks !== undefined && marks.unread > 0,
-            working: marks !== undefined && marks.working > 0,
-            attention: marks?.attention ?? 0,
+            marks,
             movable: true,
             tone: tones[ThreadRow.toneOf(project.name)],
             face: h.span.attr('aria-hidden', 'true').children(ThreadRow.initialsOf(project.name)),

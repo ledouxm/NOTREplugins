@@ -2,7 +2,7 @@ import { Story } from '@effect/ui/testing'
 import { IslandEvents } from '@maocode/web-plugin'
 import { assert, describe, it } from '@effect/vitest'
 import { Effect } from 'effect'
-import { Configure, LoadProjects, MoveProject, movedProjects, ProjectRailMessage, ProjectRailNoDeps } from '../src/ui/project-rail.ts'
+import { Configure, LoadProjects, MoveProject, movedProjects, tileMarks, ProjectRailMessage, ProjectRailNoDeps } from '../src/ui/project-rail.ts'
 import { ThreadRow } from '@maocode/threads/thread-list-helpers'
 import { projectRail } from '../src/ui-metadata.ts'
 
@@ -21,6 +21,13 @@ describe('the project rail', () => {
     assert.strictEqual(projectRail.source.path, 'ui/project-rail.js')
   })
 
+  it('wears the pill while a turn runs and the red badge for the replies not read yet', () => {
+    assert.deepStrictEqual(tileMarks({ working: 2, answered: 0 }, false), { pill: 'working', badge: 0 })
+    assert.deepStrictEqual(tileMarks({ working: 0, answered: 3 }, false), { pill: 'hover', badge: 3 }, 'a finished, unread thread: no pill, a badge')
+    assert.deepStrictEqual(tileMarks({ working: 1, answered: 1 }, true), { pill: 'current', badge: 1 }, 'the chosen project keeps its tall pill')
+    assert.deepStrictEqual(tileMarks(undefined, false), { pill: 'hover', badge: 0 }, 'a project not counted wears nothing')
+  })
+
   it.effect('draws nothing until the projects are read, then marks the running and unread ones', () =>
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
@@ -30,11 +37,11 @@ describe('the project rail', () => {
         LoadProjects,
         ProjectRailMessage.Loaded({
           projects: [maocode, petitPort],
-          marks: { [maocode.path]: { working: 1, unread: 2, attention: 1 }, [petitPort.path]: { working: 0, unread: 0, attention: 0 } },
+          marks: { [maocode.path]: { working: 1, answered: 2 }, [petitPort.path]: { working: 0, answered: 0 } },
         }),
       )
       assert.isTrue(s.model.loaded)
-      assert.deepStrictEqual(s.model.marks[maocode.path], { working: 1, unread: 2, attention: 1 })
+      assert.deepStrictEqual(s.model.marks[maocode.path], { working: 1, answered: 2 })
       assert.strictEqual(s.model.current, '', 'Home: every project')
       // A thread changed or a turn moved: the marks are read again.
       s.send(ProjectRailMessage.Changed())

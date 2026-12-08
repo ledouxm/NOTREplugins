@@ -4,8 +4,8 @@ Discord's layout over maocode's own, after DSH's Discord shell (owner 2026-12-07
 `mao plugins enable discord-layout` turns it on, `mao plugins disable discord-layout` gives maocode's layout back.
 
 1. **Projects as servers.** Under the left rail's tools and its +, after a hairline (`shell.rail-projects`): Home, one
-   tile per project in name order with its initials, a green mark while a turn runs there and Discord's edge pill for
-   unread or chosen, then Add project. A pick narrows the thread list to the project and shows it. A phone lists the
+   tile per project in name order with its initials, Discord's edge pill while a turn runs there (tall when chosen), a
+   red badge counting the threads whose turn ended with a reply not read yet, then Add project. A pick narrows the thread list to the project and shows it. A phone lists the
    same projects in its menu.
 2. **A project's threads as channels.** With a project picked, the thread list gets a head (`threads.list-head`): the
    project's name and the way back to every project, a Threads category with a new thread in it, and the list's
