@@ -1,0 +1,9 @@
+{
+  "type": "process",
+  "name": "0.12mm Fine @BBL X1C",
+  "inherits": "fdm_process_bbl_common",
+  "from": "system",
+  "instantiation": "true",
+  "layer_height": "0.12",
+  "compatible_printers": ["Bambu Lab X1 Carbon 0.4 nozzle"]
+}

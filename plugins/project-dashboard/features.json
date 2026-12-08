@@ -1,0 +1,45 @@
+{
+  "plugin": "project-dashboard",
+  "features": [
+    {
+      "id": "quick-links",
+      "title": "Quick links pinned to a project",
+      "summary": "Each project folder keeps its own quick links: a view a plugin declares (the printers, the backlog…) pinned by kind, or any page command with its input. Pinning what is already pinned keeps the one link, a thread in no folder has no dashboard, and every thread of the folder reads the same links.",
+      "surfaces": ["cli", "mcp", "web"],
+      "operations": ["projectDashboard.get", "projectDashboard.destinations", "projectDashboard.addLink", "projectDashboard.removeLink"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/project-dashboard/test/project-dashboard.test.ts",
+          "test": "pins a view by kind for the thread’s folder, and every thread of that folder reads it"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/project-dashboard/test/dashboard.effect.test.ts",
+          "test": "pins a view in two clicks: + lists the views not pinned yet, a press pins one"
+        }
+      ]
+    },
+    {
+      "id": "customize-thread",
+      "title": "Customize the dashboard from a dialog",
+      "summary": "Customize opens a composer in a dialog over the thread; Start begins a thread in the same folder with the ask and how the dashboard is made, runs its agent, and offers to open it, while the thread on screen stays where it is.",
+      "surfaces": ["cli", "mcp", "web"],
+      "operations": ["projectDashboard.customize"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/project-dashboard/test/project-dashboard.test.ts",
+          "test": "Customize starts a thread in the same folder with the ask and the dashboard’s contract, and runs its agent"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/project-dashboard/test/dashboard.effect.test.ts",
+          "test": "Customize starts a thread with the words typed in its dialog, then offers to open it"
+        }
+      ]
+    }
+  ]
+}

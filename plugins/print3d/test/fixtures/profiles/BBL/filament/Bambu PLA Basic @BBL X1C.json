@@ -1,0 +1,10 @@
+{
+  "type": "filament",
+  "name": "Bambu PLA Basic @BBL X1C",
+  "inherits": "fdm_filament_common",
+  "from": "system",
+  "instantiation": "true",
+  "filament_type": ["PLA"],
+  "default_filament_colour": ["#FFFFFF"],
+  "compatible_printers": ["Bambu Lab X1 Carbon 0.4 nozzle"]
+}

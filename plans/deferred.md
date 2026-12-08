@@ -1,0 +1,26 @@
+# Deferred
+
+Moved from maocode's plans/31-deferred.md on 2026-12-08.
+
+## 3D print, slices 2–3 and the Print dialog (2026-12-07)
+
+From [3d-print.md](3d-print.md).
+
+| Item                                             | Status   | Why                                                                                                                                                                                                              | Source                  | Date       |
+| ------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------- |
+| Move a part to another filament from the 3D view | DEFERRED | The view assigns a preset, colour and AMS tray per filament; reassigning a part needs `print3d.slice` to rewrite the 3MF's `model_settings.config` (or convert an OBJ to a 3MF) before slicing.                  | 33-3d-print.md row 16   | 2026-12-07 |
+| Slice progress while OrcaSlicer runs             | DEFERRED | The panel shows "OrcaSlicer is slicing…" and the result; a streamed `print3d.slice` reading the CLI's progress lines is the next step once a slice takes long enough to need it (the fixtures take ~4 s).        | 33-3d-print.md row 17   | 2026-12-07 |
+| print3d scenes drawn in the browser showcase     | DEFERRED | `plugins/print3d/ui/scenes.ts` declares five scenes and the sandbox mounts the viewer, but the showcase render was not run (three in the sandbox page unproven); the scratch screenshots are the evidence today. | 17-verification-debt.md | 2026-12-07 |
+
+## 3D printers (plans/33, 2026-12-07)
+
+| Item                                                             | Status    | Why                                                                                                                                                                                                                                          | Source                     |
+| ---------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Pin the printer's certificate (trust on first use or Bambu's CA) | DEFERRED  | MQTT, FTPS and RTSPS accept the printer's self-signed certificate for the configured address only; the access code is the shared secret. Pinning needs a stored fingerprint and a re-pair path.                                              | plans/33 dec. 10           |
+| The access code out of ffmpeg's argv                             | OPEN      | The RTSPS URL carries the code, so another local user can read it in the process list while a camera plays; ffmpeg reads no netrc for RTSP. A local relay would remove it.                                                                   | plans/33 slice 5           |
+| P1/A1 camera (Bambu's JPEG stream on port 6000)                  | DEFERRED  | Proprietary framing; `printers.camera` refuses those models with the hint to use Bambu Handy.                                                                                                                                                | plans/33 dec. 15           |
+| A camera link the CLI mints in its own process                   | OPEN      | `mao printers camera` without a server answers a link only that process could serve; it is useful from the web app or a CLI pointed at `mao serve`.                                                                                          | plans/33 slice 5           |
+| One shared ZIP reader                                            | CANDIDATE | `plugins/printers/src/gcode3mf.ts` and `plugins/print3d/src/mesh.ts` each read ZIPs with `DecompressionStream`; a shared package is worth it at the third reader.                                                                            | plans/33 slice 6           |
+| A separate connection-error field in `PrinterStatus`             | OPEN      | The contract has one `error` line, so it carries the printer's own error, else why it is not connected. A Print… dialog may want both at once; changing the shape is the lead's call.                                                        | plans/33 slice 4           |
+| The project dashboard on a phone                                 | DEFERRED  | The dashboard is a `thread.context` slot item, and a narrow pane shows the context strip and its sheet instead of the column, so a phone sees no dashboard; the palette's `Pin … to this project` and the views themselves still work there. | plans/09 project dashboard |
+| Reordering a project's quick links                               | DEFERRED  | Links keep the order they were pinned (`position`); a drag or a move operation waits until a project has enough links for order to matter.                                                                                                   | plans/09 project dashboard |

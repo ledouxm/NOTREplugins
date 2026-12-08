@@ -1,0 +1,13 @@
+{
+  "id": "project-dashboard",
+  "name": "Project dashboard",
+  "description": "A project's dashboard at the top of a thread's context column: quick links pinned in two clicks, and a Customize thread.",
+  "version": "0.1.0",
+  "entry": "project-dashboard.plugin.ts",
+  "capabilities": {
+    "operations": [
+      "projectDashboard.*"
+    ],
+    "permissions": []
+  }
+}

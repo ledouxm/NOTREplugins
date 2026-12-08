@@ -1,0 +1,65 @@
+.c3ryx5{border:none}
+.\31 ue42t1{margin:var(--mao-space-0)}
+.dn5cev{padding:var(--mao-space-0)}
+.\31 r8izzk{padding:var(--mao-space-0-5)}
+.zlu1e6{padding:var(--mao-space-1)}
+.\31 pkzec2{border-color:var(--mao-color-border)}
+.x8fb18{border-radius:var(--mao-radius-md)}
+.\31 tw1qrg{border-radius:var(--mao-radius-sm)}
+.\31 66ylcu{border-style:solid}
+.\31 dwo3l1{border-width:1px}
+.\34 2wgnl{flex:1}
+.npwczx{flex:none}
+.fp0obk{gap:var(--mao-space-0-5)}
+.\31 4h1xzg{gap:var(--mao-space-1)}
+.\31 hn7sdg{list-style:none}
+.\31 8c2upr{overflow:hidden}
+.\31 fow5jw{padding-inline:var(--mao-space-1)}
+.\31 byohbn{padding-inline:var(--mao-space-1-5)}
+.oqqhm5{align-items:center}
+.u2tx50{background-color:var(--mao-color-bg)}
+.jmqizv{background-color:var(--mao-color-bg-raised)}
+.wlzyqy{background-color:transparent}
+.\31 k8kpri{box-sizing:border-box}
+.\31 buqyx1{color:var(--mao-color-danger-ink)}
+.pz5ljr{color:var(--mao-color-fg)}
+.\33 klcsd{color:var(--mao-color-fg-muted)}
+.\31 mg0ll7{color:var(--mao-color-fg-subtle)}
+.\31 yw2n8t{cursor:pointer}
+.\31 f29p40{display:flex}
+.lh3u0m{flex-direction:column}
+.fxjg7{font-family:var(--mao-font-sans)}
+.\31 rwe08k{font-size:var(--mao-text-sm)}
+.\31 ccalyg{font-size:var(--mao-text-xs)}
+.\31 kp1lpj{font-weight:var(--mao-weight-semibold)}
+.d9fwa{opacity:0}
+.oddod6{position:absolute}
+.\31 ayffiz{position:relative}
+.\31 9u23js{resize:vertical}
+.\31 15xcrm{text-align:left}
+.\31 udrheq{text-overflow:ellipsis}
+.\31 pgxwzi{white-space:nowrap}
+.\35 isw62:focus-visible{outline-color:var(--mao-color-accent)}
+.\31 7qhqqh:focus-visible{outline-offset:-1px}
+.cw3rvg:focus-visible{outline-offset:-2px}
+.wa2nfp:focus-visible{outline-style:solid}
+.sac1ty:focus-visible{outline-width:2px}
+.\34 airyc:is(:focus-visible, [data-focus-visible]){opacity:1}
+@media (hover: none){.ve5iu0{opacity:1}}
+@media (hover: hover){.\31 4yipa9:is(:hover, [data-hover]){background-color:var(--mao-color-bg-hover)}}
+.\31 500s34{border-bottom-color:var(--mao-color-border)}
+.\31 ulg4mi{border-bottom-style:solid}
+.\31 1fgjhb{border-bottom-width:1px}
+.\37 aekkv{height:14px}
+.zh8ran{max-height:240px}
+.\31 nwby64{min-height:120px}
+.\31 iv57dp{min-height:28px}
+.kq6p91{min-width:0}
+.\31 d5lb2z{overflow-y:auto}
+.s18isy{padding-bottom:var(--mao-space-1)}
+.\31 v63k9c{padding-right:var(--mao-space-4)}
+.ds1qgs{padding-top:var(--mao-space-1)}
+.\31 ev2gjy{right:2px}
+.\31 xne16f{width:100%}
+.\31 pdjoy4{width:14px}
+@media (hover: hover){.group:is(:hover, [data-hover]) .kl7w5q{opacity:1}}

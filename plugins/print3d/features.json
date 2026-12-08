@@ -1,0 +1,299 @@
+{
+  "plugin": "print3d",
+  "features": [
+    {
+      "id": "model-reader",
+      "title": "Read STL, 3MF and OBJ models",
+      "summary": "A model file of the workspace reads into parts: each part's name, its filament (a 3MF part's extruder), its box and its triangles, thinned past 60 000 per part for drawing. A binary STL is told from an ASCII one by its length, a 3MF's parts and per-part filaments come from Metadata/model_settings.config, and an OBJ's materials are its parts. A file this reader cannot read is refused with the reason and the next step.",
+      "surfaces": ["cli", "mcp", "agent"],
+      "operations": ["print3d.models"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/mesh.test.ts",
+          "test": "reads a 3MF as its two parts, the second one on filament 2"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/mesh.test.ts",
+          "test": "tells a binary STL from an ASCII one by its length, not its header"
+        },
+        {
+          "kind": "cli",
+          "recording": "apps/cli/artifacts/print3d.txt"
+        }
+      ],
+      "evidence": {
+        "cli": {
+          "scenes": [],
+          "screenshots": [],
+          "recordings": ["apps/cli/artifacts/print3d.txt"]
+        }
+      }
+    },
+    {
+      "id": "slice-with-orcaslicer",
+      "title": "Slice with the installed OrcaSlicer",
+      "summary": "The plugin finds OrcaSlicer (its Flatpak or a native install), reads the presets it ships, resolves their inherits chains within each vendor, writes the printer, process and filament presets flat into a job folder beside the model (the Flatpak runs sandboxed to that folder, with no network), and runs `--slice 0 --export-3mf`, so `<name>.gcode.3mf` lands beside the model; its time, layers and grams per filament are read back from the file. A host without OrcaSlicer answers the one command that installs it.",
+      "surfaces": ["cli", "mcp", "agent"],
+      "operations": ["print3d.slice"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "system",
+          "file": "plugins/print3d/test/orca.system.test.ts",
+          "test": "slices the step block and the two-colour 3MF, and the slice view agrees with the G-code header"
+        },
+        {
+          "kind": "cli",
+          "recording": "apps/cli/artifacts/print3d.txt"
+        }
+      ],
+      "evidence": {
+        "cli": {
+          "scenes": [],
+          "screenshots": [],
+          "recordings": ["apps/cli/artifacts/print3d.txt"]
+        }
+      }
+    },
+    {
+      "id": "slice-setup",
+      "title": "A stored slice setup with history and undo",
+      "summary": "The printer, process, plate and filament presets and every overridden OrcaSlicer option are one stored setup the 3D view's Slice tab and the agent share: print3d.setup reads it with every option's preset value and whether it is overridden (twelve principal ones first, the rest grouped Quality, Strength, Support, Adhesion, Speed, Filament, Others), print3d.configure changes it, refuses values an option does not take, records who changed what, and undoes a change as a new recorded change.",
+      "surfaces": ["cli", "mcp", "agent"],
+      "operations": ["print3d.setup", "print3d.configure"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/plugin.test.ts",
+          "test": "stores a setup change with who made it, marks it overridden, and undoes it as a new change"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/plugin.test.ts",
+          "test": "refuses a value an option does not take, an unknown plate or preset, and a key that wires a preset"
+        },
+        {
+          "kind": "cli",
+          "recording": "apps/cli/artifacts/print3d.txt"
+        }
+      ],
+      "evidence": {
+        "cli": {
+          "scenes": [],
+          "screenshots": [],
+          "recordings": ["apps/cli/artifacts/print3d.txt"]
+        }
+      }
+    },
+    {
+      "id": "slice-view",
+      "title": "Read a sliced .gcode.3mf back",
+      "summary": "print3d.sliceView reads plate 1's G-code and slice_info.config from a sliced file: extrusion paths by feature (`; FEATURE:` and `;TYPE:` comments) and layer, quantized and thinned to a drawable budget, each filament's material, colour and grams, the time and layers OrcaSlicer estimated, the key settings of the config block and its warnings.",
+      "surfaces": ["cli", "mcp", "agent"],
+      "operations": ["print3d.sliceView"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/slice-view.test.ts",
+          "test": "reads time, layers, grams per filament and colours that match the G-code header and slice_info"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/slice-view.test.ts",
+          "test": "draws the paths by feature and layer, both filaments, every layer from the first to the last"
+        },
+        {
+          "kind": "cli",
+          "recording": "apps/cli/artifacts/print3d.txt"
+        }
+      ],
+      "evidence": {
+        "cli": {
+          "scenes": [],
+          "screenshots": [],
+          "recordings": ["apps/cli/artifacts/print3d.txt"]
+        }
+      }
+    },
+    {
+      "id": "viewer-panel",
+      "title": "A 3D view panel beside the thread",
+      "summary": "The 3D view opens in the right dock (and can be dragged like any tab): the model's parts placed as the file places them, each in its filament's colour, a camera that fits the model whatever the pane's shape, a part list with hide and show, the filaments with their presets, colours and — when a printer is known — the AMS trays to take them from, and one Slice button at the bottom. Two panels keep their own tab, hidden parts and layer.",
+      "surfaces": ["web"],
+      "operations": ["print3d.models", "print3d.configure", "print3d.slice"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "screenshot",
+          "desktop": "plugins/print3d/artifacts/view-3d-desktop.png",
+          "phone": "plugins/print3d/artifacts/view-3d-phone.png"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/viewer-ui.effect.test.ts",
+          "test": "3D view: each part shows its filament’s colour, the filaments their AMS trays, and Slice runs print3d.slice"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/viewer-ui.effect.test.ts",
+          "test": "two panels keep their own tab, hidden parts and layer (writing plugins, rule 7)"
+        },
+        {
+          "kind": "screenshot",
+          "desktop": "plugins/print3d/artifacts/enclosure-3d-desktop.png",
+          "phone": "plugins/print3d/artifacts/enclosure-3d-phone.png"
+        }
+      ],
+      "evidence": {
+        "web": {
+          "scenes": ["print3d-populated", "print3d-phone"],
+          "screenshots": ["plugins/print3d/artifacts/view-3d-desktop.png", "plugins/print3d/artifacts/view-3d-phone.png"],
+          "recordings": []
+        }
+      }
+    },
+    {
+      "id": "slice-tab",
+      "title": "The Slice tab: presets, the twelve principal settings, All settings…",
+      "summary": "Printer, build plate and process pickers, the filaments, the twelve principal settings drawn with their units and choices, an overridden value marked with its preset value and a reset, Undo, and All settings… one click away: every option the presets define, searchable, grouped Quality, Strength, Support, Adhesion, Speed, Filament and Others. Every change is print3d.configure, the same call the agent makes.",
+      "surfaces": ["web"],
+      "operations": ["print3d.setup", "print3d.configure"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "screenshot",
+          "desktop": "plugins/print3d/artifacts/slice-tab-desktop.png",
+          "phone": "plugins/print3d/artifacts/slice-tab-phone.png"
+        },
+        {
+          "kind": "screenshot",
+          "desktop": "plugins/print3d/artifacts/all-settings-desktop.png",
+          "phone": "plugins/print3d/artifacts/all-settings-phone.png"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/viewer-ui.effect.test.ts",
+          "test": "Slice tab: the twelve principal settings, an override marked with its preset value, a change and a reset as print3d.configure"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/viewer-ui.effect.test.ts",
+          "test": "All settings…: one click opens every option by group, and the search narrows it"
+        }
+      ],
+      "evidence": {
+        "web": {
+          "scenes": ["print3d-populated", "print3d-phone"],
+          "screenshots": ["plugins/print3d/artifacts/slice-tab-desktop.png", "plugins/print3d/artifacts/slice-tab-phone.png"],
+          "recordings": []
+        }
+      }
+    },
+    {
+      "id": "sliced-tab",
+      "title": "The Sliced tab: toolpaths and a layer slider",
+      "summary": "The slice's toolpaths drawn with three.js, one line set per feature, coloured by feature or by filament, a layer slider that moves the drawn range without rebuilding anything, the features to hide, the time, layers and grams per filament OrcaSlicer recorded, the key settings and its warnings. A model sliced before opens with its slice; a .gcode.3mf opens on this tab alone.",
+      "surfaces": ["web"],
+      "operations": ["print3d.sliceView"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "screenshot",
+          "desktop": "plugins/print3d/artifacts/sliced-desktop.png",
+          "phone": "plugins/print3d/artifacts/sliced-phone.png"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/viewer-ui.effect.test.ts",
+          "test": "Sliced tab: the layer slider moves the drawn layer, the numbers are the file’s, and Print… opens the dialog"
+        },
+        {
+          "kind": "screenshot",
+          "desktop": "plugins/print3d/artifacts/enclosure-sliced-desktop.png",
+          "phone": "plugins/print3d/artifacts/enclosure-sliced-phone.png"
+        },
+        {
+          "kind": "system",
+          "file": "plugins/print3d/test/slice-cancel.system.test.ts",
+          "test": "stops the slicer process and removes the job folder when the call is interrupted"
+        }
+      ],
+      "evidence": {
+        "web": {
+          "scenes": ["print3d-populated", "print3d-phone"],
+          "screenshots": ["plugins/print3d/artifacts/sliced-desktop.png", "plugins/print3d/artifacts/sliced-phone.png"],
+          "recordings": []
+        }
+      }
+    },
+    {
+      "id": "print-dialog",
+      "title": "Print… with the AMS reminder and a tray per filament",
+      "summary": "Print… opens the confirmation DSH had: the recap (file, setup, estimate, printer), every AMS unit and tray with its colour, material, remaining and humidity, a tray picker per filament drawn as colours (trays of another material shown but not offered, the best match pre-selected), the bed leveling, flow calibration and timelapse flags, then the checks printers.print answers without confirm; only the person's Print sends it with confirm. Without the printers plugin it names the one step that turns it on. It speaks to printers only through their contract.",
+      "surfaces": ["web"],
+      "operations": [],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "screenshot",
+          "desktop": "plugins/print3d/artifacts/print-dialog-desktop.png",
+          "phone": "plugins/print3d/artifacts/print-dialog-phone.png"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/viewer-ui.effect.test.ts",
+          "test": "reminds the AMS, pre-selects A1 and A2, shows the plan’s checks, and prints only on the person’s press"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/viewer-ui.effect.test.ts",
+          "test": "without the printers plugin it names the one step, and with no printer it says how to add one"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/trays.test.ts",
+          "test": "pre-selects the owner’s black and orange PLA trays for a black and orange PLA slice"
+        }
+      ],
+      "evidence": {
+        "web": {
+          "scenes": ["print3d-populated", "print3d-phone"],
+          "screenshots": ["plugins/print3d/artifacts/print-dialog-desktop.png", "plugins/print3d/artifacts/print-dialog-phone.png"],
+          "recordings": []
+        }
+      }
+    },
+    {
+      "id": "transcript-cards",
+      "title": "Transcript cards for the agent's 3D and slice calls",
+      "summary": "An agent's print3d.models and print3d.slice calls read in the thread as a 3D model or Slice row with the file and its numbers, and a card under it: the model's parts and triangles, or the slice's time, layers and grams per filament with their colours, and Open 3D view or Open slice, which opens the panel on that file in the right dock.",
+      "surfaces": ["web"],
+      "operations": ["print3d.models", "print3d.slice"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "screenshot",
+          "desktop": "plugins/print3d/artifacts/transcript-cards-desktop.png",
+          "phone": "plugins/print3d/artifacts/transcript-cards-phone.png"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/print3d/test/viewer-ui.effect.test.ts",
+          "test": "reads a model call and a slice call into one line and the file its button opens"
+        }
+      ],
+      "evidence": {
+        "web": {
+          "scenes": ["print3d-populated", "print3d-phone"],
+          "screenshots": ["plugins/print3d/artifacts/transcript-cards-desktop.png", "plugins/print3d/artifacts/transcript-cards-phone.png"],
+          "recordings": []
+        }
+      }
+    }
+  ]
+}

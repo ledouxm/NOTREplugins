@@ -1,0 +1,40 @@
+{
+  "plugin": "discord-layout",
+  "features": [
+    {
+      "id": "project-rail",
+      "title": "Projects in the left rail as Discord servers",
+      "summary": "Under the left rail's +, Home, one tile per project with its running and unread marks, and Add project; a pick narrows the thread list to the project. A phone lists them in its menu.",
+      "surfaces": ["web"],
+      "operations": [],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/discord-layout/test/project-rail.effect.test.ts",
+          "test": "a pick narrows the list to that project and shows the list; Home shows every project again"
+        }
+      ]
+    },
+    {
+      "id": "project-channels",
+      "title": "A picked project's threads read as its channels",
+      "summary": "With a project picked, the thread list gets the project's head with the way back, a Threads category with a new thread, the presets as chips with counts, and the archived threads behind one row. Off, the list keeps its own look.",
+      "surfaces": ["web"],
+      "operations": [],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/discord-layout/test/channels.effect.test.ts",
+          "test": "a picked project's head counts its threads, and a chip picks the list's preset"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/threads/test/thread-list-slots.effect.test.ts",
+          "test": "keeps the picker and the filters, and draws no channel head"
+        }
+      ]
+    }
+  ]
+}

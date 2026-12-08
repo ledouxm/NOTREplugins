@@ -1,0 +1,38 @@
+{
+  "name": "maocode-plugin-print3d",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "description": "3D models for maocode: a viewer beside the thread, OrcaSlicer slicing, printing through the printers plugin.",
+  "type": "module",
+  "exports": {
+    ".": "./print3d.plugin.ts",
+    "./contracts": "./src/contracts.ts"
+  },
+  "dependencies": {
+    "maocode-plugin-printers": "workspace:*",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0"
+  },
+  "peerDependencies": {
+    "@maocode/docklayout": "*",
+    "@maocode/kernel": "*",
+    "@maocode/mcp": "*",
+    "@maocode/runtime-contracts": "*",
+    "@maocode/storage": "*",
+    "@maocode/tools-core": "*",
+    "effect": "*"
+  },
+  "islands": [
+    {
+      "entry": "src/ui/viewer.ts",
+      "name": "viewer"
+    },
+    {
+      "entry": "src/ui/tool-card.ts",
+      "name": "tool-card"
+    }
+  ]
+}

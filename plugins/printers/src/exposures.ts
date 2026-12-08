@@ -110,5 +110,5 @@ export const exposures: ReadonlyArray<Exposure> = [
     render: { _tag: 'Text', lines: ['{url}', { status: '{format} · {fps} fps · {bitrate} kbit/s · {width} px wide; open it in the printers panel' }] },
   },
   { _tag: 'Internal', operation: 'printers.cameraStream', reason: 'the camera route redeems a printers.camera link; a byte stream is not a tool' },
-  { _tag: 'Internal', operation: 'printers.watch', reason: 'the printers panel’s live feed; printers.status is the tool' },
+  { _tag: 'View', operation: 'printers.watch', reason: 'the printers panel’s live feed; printers.status is the tool' },
 ]

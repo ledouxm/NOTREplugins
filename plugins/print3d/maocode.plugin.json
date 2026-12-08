@@ -1,0 +1,13 @@
+{
+  "id": "print3d",
+  "name": "3D models",
+  "description": "3D models (STL, 3MF, OBJ) in a viewer beside the thread, OrcaSlicer slicing of them, and printing through the printers plugin.",
+  "version": "0.2.0",
+  "entry": "print3d.plugin.ts",
+  "capabilities": {
+    "operations": [
+      "print3d.*"
+    ],
+    "permissions": []
+  }
+}

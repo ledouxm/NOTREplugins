@@ -1,0 +1,13 @@
+{
+  "type": "filament",
+  "name": "Bambu PETG HF @BBL X1C",
+  "inherits": "fdm_filament_common",
+  "from": "system",
+  "instantiation": "true",
+  "filament_type": ["PETG"],
+  "nozzle_temperature": ["245"],
+  "textured_plate_temp": ["70"],
+  "compatible_printers": ["Bambu Lab X1 Carbon 0.4 nozzle"],
+  "default_filament_colour": [""],
+  "filament_colour": ["#161616"]
+}

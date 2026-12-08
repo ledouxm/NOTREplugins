@@ -3,11 +3,14 @@
 This installation's own [maocode](https://github.com/astahmer/maocode) plugins, kept outside maocode so that maocode's
 changes can go upstream on their own and these plugins evolve at their own pace.
 
-| Plugin     | What it does                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| `printers` | Bambu Lab printers on the LAN: live state, AMS spools, the camera, printing a sliced `.gcode.3mf` |
+| Plugin              | What it does                                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `printers`          | Bambu Lab printers on the LAN: live state, AMS spools, the camera (`/plugins/printers/camera/…`), printing |
+| `print3d`           | 3D models (STL, 3MF, OBJ) in a viewer beside the thread, OrcaSlicer slicing, printing through `printers`   |
+| `project-dashboard` | A project's dashboard at the top of a thread's context column: quick links and a Customize thread         |
+| `discord-layout`    | Discord's layout: projects as servers in the left rail, a project's thread list read as its channels      |
 
-Planned next: `print3d`, `discord-layout`, `project-dashboard` (maocode's `plans/work/external-plugins.md`).
+Plans and decisions moved out of maocode with these plugins are under `plans/`.
 
 ## Layout
 
@@ -40,9 +43,8 @@ node --run typecheck
 Point maocode at the plugin folder and let it follow imports:
 
 ```sh
-mao config set plugins.directories '["/home/martin/projects/maocode-plugins/plugins/printers"]'
+mao config set plugins.directories '["/home/martin/projects/maocode-plugins/plugins/printers", "/home/martin/projects/maocode-plugins/plugins/print3d", "/home/martin/projects/maocode-plugins/plugins/project-dashboard", "/home/martin/projects/maocode-plugins/plugins/discord-layout"]'
 mao config set plugins.imports closure
-mao plugins disable printers           # while the built-in of the same id is still there
 node --run dev                         # rebuilds the views on every save
 ```
 

@@ -1,0 +1,16 @@
+$ mao printers add --name 'Atelier X1C' --model X1C --host 192.168.1.55 --serial secret:BAMBU_X1C_SERIAL --access-code secret:BAMBU_X1C
+Added Atelier X1C (X1C) at 192.168.1.55 as p-31d05edd
+see it live: mao printers status p-31d05edd
+[exit 0]
+
+$ mao printers status p-31d05edd
+Atelier X1C (X1C) — printing · connected
+job 4-in-1_PTFE_Adapter: 10% · layer 14/599 · 123 min left
+nozzle 220/220 °C · bed 55/55 °C · chamber 33 °C
+AMS A · humidity 2/5
+  A1: PLA #161616 · Generic PLA
+  A2: PLA #F98C36 · Generic PLA
+  A3: PETG #161616 · Generic PETG
+  A4: PLA #FFFFFF · Generic PLA
+[exit 0]
+

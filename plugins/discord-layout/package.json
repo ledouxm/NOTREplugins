@@ -1,0 +1,31 @@
+{
+  "name": "maocode-plugin-discord-layout",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Discord's layout: the projects as servers under the left rail's +, and a picked project's thread list read as its channels (its head, state chips, an Archived row).",
+  "type": "module",
+  "exports": {
+    ".": "./discord-layout.plugin.ts"
+  },
+  "peerDependencies": {
+    "@maocode/docklayout": "*",
+    "@maocode/kernel": "*",
+    "@maocode/runtime-contracts": "*",
+    "effect": "*"
+  },
+  "islands": [
+    {
+      "entry": "src/ui/project-rail.ts",
+      "name": "project-rail"
+    },
+    {
+      "entry": "src/ui/channel-head.ts",
+      "name": "channel-head"
+    },
+    {
+      "entry": "src/ui/archived-row.ts",
+      "name": "archived-row"
+    }
+  ]
+}

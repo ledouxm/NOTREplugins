@@ -1,0 +1,16 @@
+{
+  "id": "discord-layout",
+  "name": "Discord layout",
+  "description": "Discord's layout: the projects as servers under the left rail's +, and a picked project's thread list read as its channels (its head, state chips, an Archived row).",
+  "version": "0.1.0",
+  "entry": "discord-layout.plugin.ts",
+  "capabilities": {
+    "operations": [],
+    "permissions": []
+  },
+  "requires": {
+    "plugins": [
+      "threads"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "maocode-plugin-project-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A project's dashboard at the top of a thread's context column: quick links pinned in two clicks, and a Customize thread.",
+  "type": "module",
+  "exports": {
+    ".": "./project-dashboard.plugin.ts"
+  },
+  "peerDependencies": {
+    "@maocode/docklayout": "*",
+    "@maocode/kernel": "*",
+    "@maocode/mcp": "*",
+    "@maocode/runtime-contracts": "*",
+    "@maocode/storage": "*",
+    "effect": "*"
+  },
+  "islands": [
+    {
+      "entry": "src/ui/dashboard.ts",
+      "name": "dashboard"
+    }
+  ]
+}
