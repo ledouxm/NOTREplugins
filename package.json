@@ -1,0 +1,33 @@
+{
+  "name": "maocode-plugins",
+  "private": true,
+  "type": "module",
+  "description": "This installation's own maocode plugins, kept outside maocode: printers first.",
+  "scripts": {
+    "build": "node tooling/build-islands.ts",
+    "dev": "node tooling/build-islands.ts --watch",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "link:./.maocode-checkout/node_modules/@effect/platform-node",
+    "@effect/sql-sqlite-node": "link:./.maocode-checkout/node_modules/@effect/sql-sqlite-node",
+    "@effect/ui": "link:./.maocode-checkout/apps/web/node_modules/@effect/ui",
+    "@effect/vitest": "link:./.maocode-checkout/node_modules/@effect/vitest",
+    "@maocode/design": "link:./.maocode-checkout/packages/design",
+    "@maocode/docklayout": "link:./.maocode-checkout/packages/docklayout",
+    "@maocode/kernel": "link:./.maocode-checkout/packages/kernel",
+    "@maocode/mcp": "link:./.maocode-checkout/plugins/mcp",
+    "@maocode/runtime": "link:./.maocode-checkout/packages/runtime",
+    "@maocode/runtime-contracts": "link:./.maocode-checkout/packages/runtime-contracts",
+    "@maocode/storage": "link:./.maocode-checkout/packages/storage",
+    "@maocode/tools-core": "link:./.maocode-checkout/plugins/tools-core",
+    "@maocode/web": "link:./.maocode-checkout/apps/web",
+    "@maocode/web-plugin": "link:./.maocode-checkout/packages/web-plugin",
+    "@types/node": "link:./.maocode-checkout/node_modules/@types/node",
+    "effect": "link:./.maocode-checkout/node_modules/effect",
+    "happy-dom": "link:./.maocode-checkout/apps/web/node_modules/happy-dom",
+    "typescript": "link:./.maocode-checkout/node_modules/typescript",
+    "vitest": "link:./.maocode-checkout/node_modules/vitest"
+  }
+}

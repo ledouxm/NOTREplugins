@@ -1,0 +1,499 @@
+$ mao printers list
+No printer yet. Add one: mao printers add --name "X1C" --model X1C --host 192.168.1.50 --serial … --access-code …
+[exit 0]
+
+$ mao printers add --name 'Atelier X1C' --model X1C --host 192.168.1.55 --serial secret:BAMBU_X1C_SERIAL --access-code secret:BAMBU_X1C
+Added Atelier X1C (X1C) at 192.168.1.55 as p-c02ab0cb
+see it live: mao printers status p-c02ab0cb
+[exit 0]
+
+$ mao printers status p-c02ab0cb
+Atelier X1C (X1C) — printing · connected
+job plateau-cartes-1: 12% · layer 1/6 · 79 min left
+nozzle 220/220 °C · bed 55/55 °C · chamber 32 °C
+AMS A · humidity 2/5
+  A1: PLA #161616 · Generic PLA
+  A2: PLA #F98C36 · Generic PLA
+  A3: PETG #161616 · Generic PETG
+  A4: PLA #FFFFFF · Generic PLA
+[exit 0]
+
+$ mao printers list
+id          name         model  address       connection
+p-c02ab0cb  Atelier X1C  X1C    192.168.1.55  connecting
+[exit 0]
+
+$ mao printers add --name 'Atelier X1C' --model X1C --host 192.168.1.55 --serial secret:BAMBU_X1C_SERIAL --access-code secret:BAMBU_X1C
+Added Atelier X1C (X1C) at 192.168.1.55 as p-2eae72dd
+see it live: mao printers status p-2eae72dd
+[exit 0]
+
+$ mao printers status p-2eae72dd
+Atelier X1C (X1C) — printing · connected
+job plateau-cartes-1: 17% · layer 1/6 · 74 min left
+nozzle 220/220 °C · bed 55/55 °C · chamber 32 °C
+AMS A · humidity 2/5
+  A1: PLA #161616 · Generic PLA
+  A2: PLA #F98C36 · Generic PLA
+  A3: PETG #161616 · Generic PETG
+  A4: PLA #FFFFFF · Generic PLA
+[exit 0]
+
+$ mao printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
+{
+  "sent": false,
+  "plan": {
+    "printer": {
+      "id": "p-2eae72dd",
+      "name": "Atelier X1C",
+      "provider": "bambu",
+      "model": "X1C",
+      "host": "192.168.1.55",
+      "machinePreset": "Bambu Lab X1 Carbon 0.4 nozzle",
+      "camera": true,
+      "connection": "connecting"
+    },
+    "file": "/tmp/claude-1000/printproof/plateau.gcode.3mf",
+    "plate": 1,
+    "filaments": [
+      {
+        "filament": 1,
+        "slot": "A2",
+        "fileMaterial": null,
+        "fileColour": null,
+        "trayMaterial": null,
+        "trayColour": null,
+        "grams": null
+      }
+    ],
+    "amsMapping": [
+      -1
+    ],
+    "useAms": true,
+    "bedLeveling": true,
+    "flowCalibration": false,
+    "timelapse": false,
+    "checks": [
+      {
+        "name": "Printer online",
+        "ok": false,
+        "detail": "Atelier X1C is connecting; check it is on and on the LAN, then refresh its status"
+      },
+      {
+        "name": "Printer idle",
+        "ok": false,
+        "detail": "unknown while the printer is offline"
+      },
+      {
+        "name": "Sliced file",
+        "ok": false,
+        "detail": "/tmp/claude-1000/printproof/plateau.gcode.3mf is not a file this thread may read; slice the model again and print the new file"
+      },
+      {
+        "name": "Filament 1",
+        "ok": false,
+        "detail": "A2 is not a tray of Atelier X1C; load a spool of that material"
+      }
+    ],
+    "ready": false
+  },
+  "remoteName": null
+}
+error: mao printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+[exit 1]
+
+$ mao printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]' --json
+{
+  "sent": false,
+  "plan": {
+    "printer": {
+      "id": "p-2eae72dd",
+      "name": "Atelier X1C",
+      "provider": "bambu",
+      "model": "X1C",
+      "host": "192.168.1.55",
+      "machinePreset": "Bambu Lab X1 Carbon 0.4 nozzle",
+      "camera": true,
+      "connection": "connected"
+    },
+    "file": "/tmp/claude-1000/printproof/plateau.gcode.3mf",
+    "plate": 1,
+    "filaments": [
+      {
+        "filament": 1,
+        "slot": "A2",
+        "fileMaterial": null,
+        "fileColour": null,
+        "trayMaterial": "PLA",
+        "trayColour": "#F98C36",
+        "grams": null
+      }
+    ],
+    "amsMapping": [
+      1
+    ],
+    "useAms": true,
+    "bedLeveling": true,
+    "flowCalibration": false,
+    "timelapse": false,
+    "checks": [
+      {
+        "name": "Printer online",
+        "ok": true,
+        "detail": "Atelier X1C is connected"
+      },
+      {
+        "name": "Printer idle",
+        "ok": false,
+        "detail": "Atelier X1C is printing; wait until its job ends, or stop it first"
+      },
+      {
+        "name": "Sliced file",
+        "ok": false,
+        "detail": "/tmp/claude-1000/printproof/plateau.gcode.3mf is not a file this thread may read; slice the model again and print the new file"
+      },
+      {
+        "name": "Filament 1",
+        "ok": true,
+        "detail": "from A2 (PLA #F98C36)"
+      }
+    ],
+    "ready": false
+  },
+  "remoteName": null
+}
+{"schemaVersion":1,"ok":false,"error":{"code":"operation_failed","message":"mao printers print is destructive and needs a confirmation","hint":"Re-run with --yes once you are sure: `mao printers print … --yes`."}}
+[exit 1]
+
+$ mao printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
+{
+  "sent": false,
+  "plan": {
+    "printer": {
+      "id": "p-2eae72dd",
+      "name": "Atelier X1C",
+      "provider": "bambu",
+      "model": "X1C",
+      "host": "192.168.1.55",
+      "machinePreset": "Bambu Lab X1 Carbon 0.4 nozzle",
+      "camera": true,
+      "connection": "connected"
+    },
+    "file": "/tmp/claude-1000/printproof/plateau.gcode.3mf",
+    "plate": 1,
+    "filaments": [
+      {
+        "filament": 1,
+        "slot": "A2",
+        "fileMaterial": null,
+        "fileColour": null,
+        "trayMaterial": "PLA",
+        "trayColour": "#F98C36",
+        "grams": null
+      }
+    ],
+    "amsMapping": [
+      1
+    ],
+    "useAms": true,
+    "bedLeveling": true,
+    "flowCalibration": false,
+    "timelapse": false,
+    "checks": [
+      {
+        "name": "Printer online",
+        "ok": true,
+        "detail": "Atelier X1C is connected"
+      },
+      {
+        "name": "Printer idle",
+        "ok": false,
+        "detail": "Atelier X1C is printing; wait until its job ends, or stop it first"
+      },
+      {
+        "name": "Sliced file",
+        "ok": false,
+        "detail": "/tmp/claude-1000/printproof/plateau.gcode.3mf is not a file this thread may read; slice the model again and print the new file"
+      },
+      {
+        "name": "Filament 1",
+        "ok": true,
+        "detail": "from A2 (PLA #F98C36)"
+      }
+    ],
+    "ready": false
+  },
+  "remoteName": null
+}
+error: mao printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+[exit 1]
+
+$ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
+{
+  "sent": false,
+  "plan": {
+    "printer": {
+      "id": "p-2eae72dd",
+      "name": "Atelier X1C",
+      "provider": "bambu",
+      "model": "X1C",
+      "host": "192.168.1.55",
+      "machinePreset": "Bambu Lab X1 Carbon 0.4 nozzle",
+      "camera": true,
+      "connection": "connected"
+    },
+    "file": "plateau.gcode.3mf",
+    "plate": 1,
+    "filaments": [
+      {
+        "filament": 1,
+        "slot": "A2",
+        "fileMaterial": null,
+        "fileColour": null,
+        "trayMaterial": "PLA",
+        "trayColour": "#F98C36",
+        "grams": null
+      }
+    ],
+    "amsMapping": [
+      1
+    ],
+    "useAms": true,
+    "bedLeveling": true,
+    "flowCalibration": false,
+    "timelapse": false,
+    "checks": [
+      {
+        "name": "Printer online",
+        "ok": true,
+        "detail": "Atelier X1C is connected"
+      },
+      {
+        "name": "Printer idle",
+        "ok": false,
+        "detail": "Atelier X1C is printing; wait until its job ends, or stop it first"
+      },
+      {
+        "name": "Sliced file",
+        "ok": false,
+        "detail": "plateau.gcode.3mf cannot be read here (workspace.root is not registered in this generation. Enable the plugin that defines workspace.root (plugins.list, plugins.enable), or check the id against tools.list.)"
+      },
+      {
+        "name": "Filament 1",
+        "ok": true,
+        "detail": "from A2 (PLA #F98C36)"
+      }
+    ],
+    "ready": false
+  },
+  "remoteName": null
+}
+error: mao printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+[exit 1]
+
+$ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A3"}]'
+{
+  "sent": false,
+  "plan": {
+    "printer": {
+      "id": "p-2eae72dd",
+      "name": "Atelier X1C",
+      "provider": "bambu",
+      "model": "X1C",
+      "host": "192.168.1.55",
+      "machinePreset": "Bambu Lab X1 Carbon 0.4 nozzle",
+      "camera": true,
+      "connection": "connected"
+    },
+    "file": "plateau.gcode.3mf",
+    "plate": 1,
+    "filaments": [
+      {
+        "filament": 1,
+        "slot": "A3",
+        "fileMaterial": null,
+        "fileColour": null,
+        "trayMaterial": "PETG",
+        "trayColour": "#161616",
+        "grams": null
+      }
+    ],
+    "amsMapping": [
+      2
+    ],
+    "useAms": true,
+    "bedLeveling": true,
+    "flowCalibration": false,
+    "timelapse": false,
+    "checks": [
+      {
+        "name": "Printer online",
+        "ok": true,
+        "detail": "Atelier X1C is connected"
+      },
+      {
+        "name": "Printer idle",
+        "ok": false,
+        "detail": "Atelier X1C is printing; wait until its job ends, or stop it first"
+      },
+      {
+        "name": "Sliced file",
+        "ok": false,
+        "detail": "plateau.gcode.3mf cannot be read here (workspace.root is not registered in this generation. Enable the plugin that defines workspace.root (plugins.list, plugins.enable), or check the id against tools.list.)"
+      },
+      {
+        "name": "Filament 1",
+        "ok": true,
+        "detail": "from A3 (PETG #161616)"
+      }
+    ],
+    "ready": false
+  },
+  "remoteName": null
+}
+error: mao printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+[exit 1]
+
+$ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
+{
+  "sent": false,
+  "plan": {
+    "printer": {
+      "id": "p-2eae72dd",
+      "name": "Atelier X1C",
+      "provider": "bambu",
+      "model": "X1C",
+      "host": "192.168.1.55",
+      "machinePreset": "Bambu Lab X1 Carbon 0.4 nozzle",
+      "camera": true,
+      "connection": "connected"
+    },
+    "file": "plateau.gcode.3mf",
+    "plate": 1,
+    "filaments": [
+      {
+        "filament": 1,
+        "slot": "A2",
+        "fileMaterial": null,
+        "fileColour": null,
+        "trayMaterial": "PLA",
+        "trayColour": "#F98C36",
+        "grams": null
+      }
+    ],
+    "amsMapping": [
+      1
+    ],
+    "useAms": true,
+    "bedLeveling": true,
+    "flowCalibration": false,
+    "timelapse": false,
+    "checks": [
+      {
+        "name": "Printer online",
+        "ok": true,
+        "detail": "Atelier X1C is connected"
+      },
+      {
+        "name": "Printer idle",
+        "ok": false,
+        "detail": "Atelier X1C is paused; wait until its job ends, or stop it first"
+      },
+      {
+        "name": "Sliced file",
+        "ok": false,
+        "detail": "plateau.gcode.3mf cannot be read here (workspace.root is not registered in this generation. Enable the plugin that defines workspace.root (plugins.list, plugins.enable), or check the id against tools.list.)"
+      },
+      {
+        "name": "Filament 1",
+        "ok": true,
+        "detail": "from A2 (PLA #F98C36)"
+      }
+    ],
+    "ready": false
+  },
+  "remoteName": null
+}
+error: mao printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+[exit 1]
+
+$ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A3"}]'
+{
+  "sent": false,
+  "plan": {
+    "printer": {
+      "id": "p-2eae72dd",
+      "name": "Atelier X1C",
+      "provider": "bambu",
+      "model": "X1C",
+      "host": "192.168.1.55",
+      "machinePreset": "Bambu Lab X1 Carbon 0.4 nozzle",
+      "camera": true,
+      "connection": "connected"
+    },
+    "file": "plateau.gcode.3mf",
+    "plate": 1,
+    "filaments": [
+      {
+        "filament": 1,
+        "slot": "A3",
+        "fileMaterial": null,
+        "fileColour": null,
+        "trayMaterial": "PETG",
+        "trayColour": "#161616",
+        "grams": null
+      }
+    ],
+    "amsMapping": [
+      2
+    ],
+    "useAms": true,
+    "bedLeveling": true,
+    "flowCalibration": false,
+    "timelapse": false,
+    "checks": [
+      {
+        "name": "Printer online",
+        "ok": true,
+        "detail": "Atelier X1C is connected"
+      },
+      {
+        "name": "Printer idle",
+        "ok": false,
+        "detail": "Atelier X1C is paused; wait until its job ends, or stop it first"
+      },
+      {
+        "name": "Sliced file",
+        "ok": false,
+        "detail": "plateau.gcode.3mf cannot be read here (workspace.root is not registered in this generation. Enable the plugin that defines workspace.root (plugins.list, plugins.enable), or check the id against tools.list.)"
+      },
+      {
+        "name": "Filament 1",
+        "ok": true,
+        "detail": "from A3 (PETG #161616)"
+      }
+    ],
+    "ready": false
+  },
+  "remoteName": null
+}
+error: mao printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+[exit 1]
+
+$ mao printers status p-2eae72dd
+Atelier X1C (X1C) — paused · connected
+job plateau-cartes-1: 17% · layer 1/6 · 74 min left
+nozzle 220/220 °C · bed 55/55 °C · chamber 32 °C
+AMS A · humidity 2/5
+  A1: PLA #161616 · Generic PLA
+  A2: PLA #F98C36 · Generic PLA
+  A3: PETG #161616 · Generic PETG
+  A4: PLA #FFFFFF · Generic PLA
+error: Printer error 0700_8006: read its message on the printer's screen, or search the code on wiki.bambulab.com.
+[exit 0]

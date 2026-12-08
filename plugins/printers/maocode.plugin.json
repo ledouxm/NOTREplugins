@@ -1,0 +1,9 @@
+{
+  "id": "printers",
+  "name": "3D printers",
+  "description": "3D printers on the LAN (Bambu Lab first): live state, AMS spools, the camera stream, and printing a sliced file.",
+  "version": "0.1.0",
+  "entry": "printers.plugin.ts",
+  "config": "configSchema",
+  "capabilities": { "operations": ["printers.*"], "permissions": [] }
+}

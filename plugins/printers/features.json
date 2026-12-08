@@ -1,0 +1,70 @@
+{
+  "plugin": "printers",
+  "features": [
+    {
+      "id": "printer-status",
+      "title": "Watch a Bambu Lab printer on the LAN",
+      "summary": "A configured printer gets one MQTT session (TLS on port 8883, its access code as the password, kept as a secret: reference), reconnected with a doubling backoff and parked when the printer refuses the code. Partial reports merge into one live status: state, job progress and layers, temperatures, the printer's error, and every AMS tray with its colour, material, remaining filament, humidity and matching OrcaSlicer preset. With no printer configured nothing connects.",
+      "surfaces": ["cli", "mcp", "web"],
+      "operations": ["printers.list", "printers.status", "printers.watch", "printers.add", "printers.update", "printers.remove"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/printers/test/printers.test.ts",
+          "test": "connects a configured printer and reports it live: temperatures and the four AMS trays, then a partial report"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/printers/test/printers.test.ts",
+          "test": "parks a printer whose code is refused in error, without retrying, and reconnects one whose connection drops"
+        }
+      ]
+    },
+    {
+      "id": "printer-camera",
+      "title": "The printer's live camera",
+      "summary": "printers.camera answers a short-lived link on the web app's own origin; opening it starts one ffmpeg that transcodes the X1's RTSPS stream to fragmented MP4 (or multipart JPEG) at the fps, bitrate and width asked, and the process ends when the viewer goes away.",
+      "surfaces": ["cli", "mcp", "web"],
+      "operations": ["printers.camera", "printers.cameraStream"],
+      "settings": ["printers.ffmpeg"],
+      "proof": [
+        {
+          "kind": "system",
+          "file": "packages/runtime/test/printers-camera.system.test.ts",
+          "test": "streams fragmented MP4 to one viewer and ends its ffmpeg when the viewer disconnects"
+        }
+      ]
+    },
+    {
+      "id": "printer-print",
+      "title": "Print a sliced file, after checks",
+      "summary": "printers.print answers the plan without confirm: printer online and idle, the .gcode.3mf sliced for this printer, each chosen tray holding the material the file expects, and the ams_mapping. With confirm and every check passing it uploads the file by implicit FTPS (curl with a temporary netrc) and starts it with project_file. printers.control pauses, resumes or stops a job, also only with confirm.",
+      "surfaces": ["cli", "mcp", "web"],
+      "operations": ["printers.print", "printers.control"],
+      "settings": ["printers.curl"],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/printers/test/printers.test.ts",
+          "test": "prints only with confirm: a preview sends nothing, then the file is uploaded and started with its tray mapping"
+        }
+      ]
+    },
+    {
+      "id": "printers-panel",
+      "title": "The printers panel beside the thread",
+      "summary": "A panel per printer (two can be open, each with its own camera and form): state and job, temperatures, the AMS drawn as coloured spools with the one feeding marked, the live camera started on a press with three quality presets, and the form that adds the first printer.",
+      "surfaces": ["web"],
+      "operations": ["printers.watch", "printers.camera", "printers.add"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/printers/test/panel.effect.test.ts",
+          "test": "two panels keep their own camera, quality and form"
+        }
+      ]
+    }
+  ]
+}

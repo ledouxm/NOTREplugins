@@ -1,0 +1,4 @@
+node_modules/
+# Which maocode checkout the links point at (a symlink, see README): each machine sets its own.
+/.maocode-checkout
+.runtime/
