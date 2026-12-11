@@ -6,7 +6,8 @@ import { iconMasks } from '@maocode/web-plugin/icons'
 import { viewer } from '@maocode/web-plugin/viewer'
 import type { ThreadFilter } from '@maocode/threads/list-url'
 import { ThreadRow } from '@maocode/threads/thread-list-helpers'
-import { ChannelMessage, isChannelProject, makeChannelView } from './channel.ts'
+import { ChannelMessage, type ChannelView, isChannelProject, makeChannelView } from './channel.ts'
+import { ProjectPins } from './project-pins.ts'
 
 /**
  * The project's head over the thread list (`threads.list-head`), as Discord heads a server's channels (owner
@@ -81,7 +82,7 @@ const styles = {
 
 const tones = [styles.toneAccent, styles.toneSuccess, styles.toneWarning] as const
 
-const channelHead = makeChannelView((h, model) => {
+const headView: ChannelView = (h, model) => {
   if (model.project === null || !isChannelProject(model.project)) return h.span.attr('hidden', '')
   const name = ThreadRow.projectLabel(model.project)
   const presets: ReadonlyArray<{ readonly value: ThreadFilter; readonly label: string; readonly count: number | null }> = [
@@ -110,6 +111,12 @@ const channelHead = makeChannelView((h, model) => {
           .on('click', ChannelMessage.Cleared())
           .children(h.span.class(iconMasks.close).attr('aria-hidden', 'true')),
       ),
+    // What the project keeps at hand above its threads: Files, then the views pinned to it.
+    ProjectPins(h, {
+      key: `pins:${model.project}`,
+      props: { project: model.project },
+      onEmit: event => (event._tag === 'RunCommand' || event._tag === 'OpenPanel' ? ChannelMessage.Asked({ event }) : undefined),
+    }),
     h.div
       .class(styles.category)
       .children(
@@ -143,7 +150,10 @@ const channelHead = makeChannelView((h, model) => {
         ),
       ),
   )
-})
+}
+
+/** The head names the list's tab after the project: the Threads panel reads as the project's own. */
+const channelHead = makeChannelView(headView, { namesTab: true })
 
 export const ChannelHeadNoDeps = channelHead.noDeps
 export const ChannelHead = channelHead.component

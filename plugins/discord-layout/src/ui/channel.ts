@@ -6,6 +6,7 @@ import { pageTurns } from '@maocode/web-plugin/page-sources'
 import { threadsWatch } from '@maocode/threads/contracts'
 import { ThreadCounts, threadsCounts } from '@maocode/threads/facts'
 import { ListUrl, ThreadFilter } from '@maocode/threads/list-url'
+import { ThreadRow } from '@maocode/threads/thread-list-helpers'
 import { Duration, Effect, Schema, Stream } from 'effect'
 
 /**
@@ -24,6 +25,8 @@ export const ChannelMessage = UiSchema.TaggedEnum({
   Chose: { filter: ThreadFilter },
   Cleared: {},
   StartedThread: {},
+  /** What a part of the view (the project's pins) asks the page for: passed on. */
+  Asked: { event: IslandEvents },
 })
 export type ChannelMessage = typeof ChannelMessage.Type
 
@@ -89,13 +92,27 @@ const ChannelDef = Html.component({ name: 'DiscordChannel', model: ChannelModel,
  * One of the project's channel views (its head, its Archived row): the same state and messages, its own view. A pick
  * writes the list's address (`ListUrl.pick`), and the list and every other view follow it.
  */
-export const makeChannelView = (view: Parameters<typeof ChannelDef.make>[0]['view']) => {
+/** A channel view's drawing: the project, its preset and its counts. */
+export type ChannelView = Parameters<typeof ChannelDef.make>[0]['view']
+
+export const makeChannelView = (
+  view: ChannelView,
+  options: {
+    /**
+     * The view names the list's tab after the project (the head, owner 2026-12-11): the Threads panel reads as the
+     * project's own panel, and gets its own title back on every project.
+     */
+    readonly namesTab?: boolean
+  } = {},
+) => {
   const noDeps = ChannelDef.make({
     init: $ => $.set({ project: null, filter: ListUrl.read().filter, counts: null }).run(ConfigureChannel.make()),
     subscriptions: () => [Subscription.make('changes', countChanges), Subscription.make('url', filterChanges)],
     update: {
       Configured: ($, { project }) => {
-        const next = $.evolve({ project })
+        const evolved = $.evolve({ project })
+        const title = isChannelProject(project) ? ThreadRow.projectLabel(project) : ''
+        const next = options.namesTab === true ? evolved.emit(IslandEvents.TitleChanged({ title })) : evolved
         return isChannelProject(project) ? next.run(CountChannel.make({ project })) : next
       },
       Changed: $ => ($.model.project !== null && isChannelProject($.model.project) ? $.run(CountChannel.make({ project: $.model.project })) : $),
@@ -110,6 +127,7 @@ export const makeChannelView = (view: Parameters<typeof ChannelDef.make>[0]['vie
         return $
       },
       StartedThread: $ => $.emit(IslandEvents.RunCommand({ command: 'thread.new', input: { project: $.model.project ?? '' } })),
+      Asked: ($, { event }) => $.emit(event),
     },
     view,
   })

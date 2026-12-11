@@ -30,7 +30,8 @@ describe('the Discord layout', () => {
   it.effect('every project draws no head and reads no counts', () =>
     Effect.gen(function* () {
       const s = yield* Story.make(ChannelHeadNoDeps, {})
-      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: '' }))
+      // The list's tab keeps its own title on every project.
+      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: '' })).emitted(IslandEvents.TitleChanged({ title: '' }))
       assert.strictEqual(s.model.project, '')
       assert.isNull(s.model.counts)
       // A change anywhere reads nothing either: there is no project to count.
@@ -42,7 +43,10 @@ describe('the Discord layout', () => {
   it.effect("a picked project's head counts its threads, and a chip picks the list's preset", () =>
     Effect.gen(function* () {
       const s = yield* Story.make(ChannelHeadNoDeps, {})
-      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: maocode })).expectExact(CountChannel.make({ project: maocode }))
+      // The list's tab reads the project's name: the Threads panel is the project's own (owner 2026-12-11).
+      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: maocode }))
+        .emitted(IslandEvents.TitleChanged({ title: 'maocode' }))
+        .expectExact(CountChannel.make({ project: maocode }))
       s.resolve(CountChannel, ChannelMessage.Counted({ counts }))
       assert.deepStrictEqual(s.model.counts, counts)
       s.send(ChannelMessage.Chose({ filter: 'unread' }))
@@ -57,7 +61,10 @@ describe('the Discord layout', () => {
   it.effect("the head's × shows every project again, and its + starts a thread in the project", () =>
     Effect.gen(function* () {
       const s = yield* Story.make(ChannelHeadNoDeps, {})
-      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: maocode })).expectExact(CountChannel.make({ project: maocode }))
+      // The list's tab reads the project's name: the Threads panel is the project's own (owner 2026-12-11).
+      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: maocode }))
+        .emitted(IslandEvents.TitleChanged({ title: 'maocode' }))
+        .expectExact(CountChannel.make({ project: maocode }))
       s.resolve(CountChannel, ChannelMessage.Counted({ counts }))
       ListUrl.pick({ project: maocode })
       s.send(ChannelMessage.Cleared())

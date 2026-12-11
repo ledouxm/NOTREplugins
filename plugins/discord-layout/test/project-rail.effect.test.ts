@@ -2,7 +2,7 @@ import { Story } from '@effect/ui/testing'
 import { IslandEvents } from '@maocode/web-plugin'
 import { assert, describe, it } from '@effect/vitest'
 import { Effect } from 'effect'
-import { Configure, LoadProjects, MoveProject, movedProjects, tileMarks, ProjectRailMessage, ProjectRailNoDeps } from '../src/ui/project-rail.ts'
+import { Configure, LoadProjects, MoveProject, movedProjects, openingProject, tileMarks, ProjectRailMessage, ProjectRailNoDeps } from '../src/ui/project-rail.ts'
 import { ThreadRow } from '@maocode/threads/thread-list-helpers'
 import { projectRail } from '../src/ui-metadata.ts'
 
@@ -28,6 +28,15 @@ describe('the project rail', () => {
     assert.deepStrictEqual(tileMarks(undefined, false), { pill: 'hover', badge: 0 }, 'a project not counted wears nothing')
   })
 
+  it('opens on the project picked last on this device while it is known, else the first; Home when Home was picked last', () => {
+    const projects = [maocode, petitPort]
+    assert.strictEqual(openingProject(null, projects), maocode.path, 'nothing picked yet: the first project')
+    assert.strictEqual(openingProject(petitPort.path, projects), petitPort.path)
+    assert.strictEqual(openingProject(rangement.path, projects), maocode.path, 'a project since removed: the first')
+    assert.strictEqual(openingProject('', projects), '', 'Home picked last stays Home')
+    assert.strictEqual(openingProject(null, []), '', 'no project: Home')
+  })
+
   it.effect('draws nothing until the projects are read, then marks the running and unread ones', () =>
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
@@ -42,7 +51,8 @@ describe('the project rail', () => {
       )
       assert.isTrue(s.model.loaded)
       assert.deepStrictEqual(s.model.marks[maocode.path], { working: 1, answered: 2 })
-      assert.strictEqual(s.model.current, '', 'Home: every project')
+      // A page whose address names no project opens on one (owner 2026-12-11): the first, nothing picked on this device yet.
+      assert.strictEqual(s.model.current, maocode.path, "the first project's panel, not every thread")
       // A thread changed or a turn moved: the marks are read again.
       s.send(ProjectRailMessage.Changed())
         .expectExact(LoadProjects.make())

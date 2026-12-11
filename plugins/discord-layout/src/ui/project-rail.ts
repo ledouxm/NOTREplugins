@@ -47,6 +47,36 @@ export const tileMarks = (marks: typeof Marks.Type | undefined, current: boolean
   badge: marks?.answered ?? 0,
 })
 
+/** Where this device keeps the project picked last (`''` for Home), so the next load opens on it (owner 2026-12-11). */
+const lastPickKey = 'maocode.discord-layout.project'
+
+const lastPick = (): string | null => {
+  try {
+    return globalThis.localStorage.getItem(lastPickKey)
+  } catch {
+    return null
+  }
+}
+
+const rememberPick = (project: string) => {
+  try {
+    globalThis.localStorage.setItem(lastPickKey, project)
+  } catch {
+    // No storage: the next load opens on the first project.
+  }
+}
+
+/**
+ * The project a page opens on when its address names none (owner 2026-12-11: a project's panel, not every thread): the
+ * one picked last on this device while it is still known, else the first; Home when Home was picked last or no project
+ * is known.
+ */
+export const openingProject = (remembered: string | null, projects: ReadonlyArray<{ readonly path: string }>): string =>
+  remembered === '' ? '' : (projects.find(project => project.path === remembered)?.path ?? projects[0]?.path ?? '')
+
+/** The page opened on a project once: a rail mounted again (the phone's menu, a hot reload) leaves the list where it is. */
+let opened = false
+
 /** The drag's payload type: a project tile's path. */
 const dragType = 'application/x-maocode-project'
 
@@ -318,16 +348,30 @@ export const ProjectRailNoDeps = Def.make({
   update: {
     Configured: ($, { compact }) => $.evolve({ compact }),
     Changed: $ => $.run(LoadProjects.make()),
-    Loaded: ($, { projects, marks }) => $.evolve({ projects, marks, loaded: true, error: '' }),
+    Loaded: ($, { projects, marks }) => {
+      const next = $.evolve({ projects, marks, loaded: true, error: '' })
+      if (opened || $.model.loaded) return next
+      opened = true
+      if (ListUrl.read().project !== '') return next
+      const project = openingProject(lastPick(), projects)
+      if (project === '') return next
+      ListUrl.pick({ project })
+      return next.evolve({ current: project })
+    },
     Failed: ($, { message }) => $.evolve({ loaded: true, error: message }),
-    Followed: ($, { project }) => $.evolve({ current: followed(project) }),
+    Followed: ($, { project }) => {
+      rememberPick(followed(project))
+      return $.evolve({ current: followed(project) })
+    },
     // Discord shows the server's channels: the thread list, narrowed to the project (a second press on it keeps it).
     Picked: ($, { project }) => {
+      rememberPick(project)
       if (project !== $.model.current) ListUrl.pick({ project })
       return $.evolve({ current: project }).emit(IslandEvents.OpenPanel({ kind: 'threads', params: {} }))
     },
     // A folder just added is picked at once: Discord opens the server it just made.
     Added: ($, { path }) => {
+      rememberPick(path)
       ListUrl.pick({ project: path })
       return $.evolve({ current: path })
         .run(LoadProjects.make())
@@ -465,10 +509,7 @@ export const ProjectRailNoDeps = Def.make({
                   .children(CountBadge.text(worn.badge))
               : null,
           ),
-        h.span
-          .class(styles.pill)
-          .attr('aria-hidden', 'true')
-          .attr('data-pill', worn.pill),
+        h.span.class(styles.pill).attr('aria-hidden', 'true').attr('data-pill', worn.pill),
         over === null ? null : h.span.class(styles.dropLine).attr('data-drop-line', over).attr('aria-hidden', 'true'),
       )
     }

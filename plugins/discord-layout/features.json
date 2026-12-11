@@ -35,6 +35,39 @@
           "test": "keeps the picker and the filters, and draws no channel head"
         }
       ]
+    },
+    {
+      "id": "project-panel",
+      "title": "The left panel is the picked project's own, with pinned views over its threads",
+      "summary": "A page with no project in its address opens on the project picked last; the panel's tab reads the project's name; a Pinned category above the threads holds Files and the views pinned to the project (the project dashboard's links), and its + pins any view the plugins declare.",
+      "surfaces": ["web"],
+      "operations": ["projectDashboard.get", "projectDashboard.destinations", "projectDashboard.addLink", "projectDashboard.removeLink"],
+      "settings": [],
+      "proof": [
+        {
+          "kind": "unit",
+          "file": "plugins/discord-layout/test/project-pins.effect.test.ts",
+          "test": "the + lists the views not pinned yet, and a pick pins it to this project and reads the pins again"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/discord-layout/test/project-rail.effect.test.ts",
+          "test": "opens on the project picked last on this device while it is known, else the first; Home when Home was picked last"
+        },
+        {
+          "kind": "unit",
+          "file": "plugins/discord-layout/test/channels.effect.test.ts",
+          "test": "a picked project's head counts its threads, and a chip picks the list's preset"
+        },
+        {
+          "kind": "screenshot",
+          "file": "plugins/discord-layout/artifacts/project-panel/04-pinned-desktop.png"
+        },
+        {
+          "kind": "screenshot",
+          "file": "plugins/discord-layout/artifacts/project-panel/05-pinned-phone.png"
+        }
+      ]
     }
   ]
 }
