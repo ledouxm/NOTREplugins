@@ -50,7 +50,7 @@ const fixtures = (input: { readonly root: string; readonly secrets: Map<string, 
     operations: [workspaceRoot, workspaceReadRoots, secretsSet],
     setup: Effect.succeed([
       contribute(workspaceRoot).impl({ name: 'test', run: () => Effect.succeed({ root: input.root }) }),
-      contribute(workspaceReadRoots).impl({ name: 'test', run: () => Effect.succeed({ roots: [] }) }),
+      contribute(workspaceReadRoots).impl({ name: 'test', run: () => Effect.succeed({ roots: [], home: null }) }),
       contribute(secretsSet).impl({
         name: 'memory',
         run: request =>

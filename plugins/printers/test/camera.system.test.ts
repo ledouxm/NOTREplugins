@@ -50,7 +50,7 @@ const fixtures = (root: string) =>
     operations: [workspaceRoot, workspaceReadRoots],
     setup: Effect.succeed([
       contribute(workspaceRoot).impl({ name: 'test', run: () => Effect.succeed({ root }) }),
-      contribute(workspaceReadRoots).impl({ name: 'test', run: () => Effect.succeed({ roots: [] }) }),
+      contribute(workspaceReadRoots).impl({ name: 'test', run: () => Effect.succeed({ roots: [], home: null }) }),
     ]),
   })
 
