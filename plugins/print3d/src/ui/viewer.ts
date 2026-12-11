@@ -222,6 +222,12 @@ const instanceOf = Effect.map(Effect.serviceOption(IslandInstance), found =>
 
 const isSlicePath = (path: string) => /\.gcode\.3mf$/iu.test(path)
 
+/** The panel's thread, for calls that resolve its paths: the page carries no thread of its own (`threadId` param). */
+const threadOf = (params: Readonly<Record<string, string | undefined>>) => {
+  const thread = params['threadId'] ?? ''
+  return thread === '' ? {} : { thread }
+}
+
 /** The panel's first read: the model (or the sliced file) it was opened on. */
 export class LoadModel extends Command.Service<LoadModel>()('print3d-island/LoadModel', { args: {}, success: ViewerMessage, mode: 'switch' }) {
   static readonly layer = this.toLayer(
@@ -249,7 +255,7 @@ export class LoadModel extends Command.Service<LoadModel>()('print3d-island/Load
               notes: [],
               parts: [],
             })
-          const model = yield* client.invoke(print3dModels, { path })
+          const model = yield* client.invoke(print3dModels, { path, ...threadOf(params) })
           rememberStage(instance, model)
           return ViewerMessage.Loaded({
             instance,
@@ -319,8 +325,9 @@ export class SliceModel extends Command.Service<SliceModel>()('print3d-island/Sl
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
       const client = yield* KernelClient
+      const params = yield* IslandParams
       return ({ path }: { readonly path: string }) =>
-        client.invoke(print3dSlice, { path }).pipe(
+        client.invoke(print3dSlice, { path, ...threadOf(params) }).pipe(
           Effect.map(outcome => ViewerMessage.SlicedDone({ output: outcome.output })),
           Effect.catch(error => {
             const said = Option.getOrUndefined(Schema.decodeUnknownOption(SaidLines)(error))?.said ?? []
@@ -342,9 +349,10 @@ export class LoadSlice extends Command.Service<LoadSlice>()('print3d-island/Load
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
       const client = yield* KernelClient
+      const params = yield* IslandParams
       const instance = yield* instanceOf
       return ({ path, quiet }: { readonly path: string; readonly quiet?: boolean | undefined }) =>
-        client.invoke(print3dSliceView, { path }).pipe(
+        client.invoke(print3dSliceView, { path, ...threadOf(params) }).pipe(
           Effect.map(view => {
             if (view.toolpaths !== null) toolpathsOf.set(instance, view.toolpaths)
             bedsOf.set(instance, view.bed)

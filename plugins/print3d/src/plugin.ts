@@ -137,6 +137,17 @@ const fileLike = /^[^.].*\.[A-Za-z0-9]{1,5}$/u
 const maxListedFolders = 3000
 const maxListedDepth = 8
 
+/**
+ * Runs `effect` in the thread a call names when the call carries no thread of its own (the web page): paths resolve in
+ * that thread's workspace. An agent's call keeps its own thread, so `thread` never widens what it reaches.
+ */
+const inThread = <A, E, R>(thread: string | undefined, effect: Effect.Effect<A, E, R>) =>
+  Effect.gen(function* () {
+    const invocation = yield* CurrentInvocation
+    if (thread === undefined || invocation.scope.thread !== undefined) return yield* effect
+    return yield* effect.pipe(withInvocation({ ...invocation, scope: { ...invocation.scope, thread } }))
+  })
+
 export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
   definePlugin({
     id: 'print3d',
@@ -488,15 +499,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
        * so the walk stats only folders, model files and names without an extension.
        */
       const listFiles = Effect.fn('print3d list files')(function* (input: { readonly thread?: string; readonly limit?: number }) {
-        const invocation = yield* CurrentInvocation
-        const scoped =
-          input.thread === undefined || invocation.scope.thread !== undefined
-            ? invocation
-            : { ...invocation, scope: { ...invocation.scope, thread: input.thread } }
-        const root = yield* resolve('.', 'read').pipe(
-          withInvocation(scoped),
-          Effect.mapError(error => refused('.', error)),
-        )
+        const root = yield* resolve('.', 'read').pipe(Effect.mapError(error => refused('.', error)))
         const limit = input.limit ?? 50
         const found: Array<ModelFile & { readonly at: number }> = []
         const folders: Array<{ readonly absolute: string; readonly depth: number }> = [{ absolute: root.absolute, depth: 0 }]
@@ -592,15 +595,36 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
       ): Effect.fn.Return<SliceOutcome, Print3dSliceRefused, Kernel> {
         const snapshot = yield* presetsNow
         if (snapshot.kind === 'missing') return yield* new Print3dSliceRefused({ message: 'OrcaSlicer was not found on this host', hint: snapshot.hint })
-        const located = yield* resolve(input.path).pipe(
-          Effect.mapError(error => {
-            // SAFETY: a resolver failure is raised by fs or by the path guard, each carrying a message.
-            const detail = error as { readonly message?: string }
-            return new Print3dSliceRefused({
-              message: `the model ${input.path} cannot be sliced here: ${detail.message ?? 'unknown error'}`,
-              hint: 'Pass a path inside the workspace of this thread: the slice is written beside the model.',
-            })
-          }),
+        // SAFETY: a resolver failure is raised by fs or by the path guard, each carrying a message.
+        const messageOf = (error: unknown) => (error as { readonly message?: string }).message ?? 'unknown error'
+        // The model is only read, so it may sit in any folder maocode reads (another project, `~/code/…`).
+        const located = yield* resolve(input.path, 'read').pipe(
+          Effect.mapError(
+            error =>
+              new Print3dSliceRefused({
+                message: `the model ${input.path} cannot be read here: ${messageOf(error)}`,
+                hint: 'Pass a path inside the thread’s workspace or under your home folder (not a hidden folder).',
+              }),
+          ),
+        )
+        // The slice is a write: beside the model when the workspace holds that folder, else in the workspace's own
+        // `.tmp/print3d/`, so neither a page nor an agent writes outside the thread's workspace.
+        const beside = path.join(path.dirname(located.absolute), `${path.basename(located.absolute).replace(/\.[^.]+$/u, '')}.gcode.3mf`)
+        const outputDir = yield* resolve(beside, 'write').pipe(
+          Effect.map(() => path.dirname(located.absolute)),
+          Effect.catch(() =>
+            resolve(path.join('.tmp', 'print3d'), 'write').pipe(
+              Effect.tap(folder => fs.makeDirectory(folder.absolute, { recursive: true })),
+              Effect.map(folder => folder.absolute),
+              Effect.mapError(
+                error =>
+                  new Print3dSliceRefused({
+                    message: `the slice of ${located.absolute} has nowhere to go: ${messageOf(error)}`,
+                    hint: 'Open the thread on a project folder (`mao threads set-project`), or move the model into it.',
+                  }),
+              ),
+            ),
+          ),
         )
         // A 3MF names its filaments per part: the slice loads at least that many, padded from the setup's first.
         const bytes = yield* fs.readFile(located.absolute).pipe(Effect.option)
@@ -629,6 +653,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
             install: snapshot.install,
             files: snapshot.files,
             model: located.absolute,
+            outputDir,
             printer: chosen.printer.id,
             process: chosen.process.id,
             plate: chosen.plate,
@@ -663,12 +688,12 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
       return [
         ...ui,
         contributeUi({ plugin: 'print3d', entries: [viewerPanel, viewModelCommand, modelPathOpener, ...print3dToolViews, ...print3dToolCards] }),
-        contribute(print3dModels).impl({ name: 'viewer', strength: 'default', run: input => readModel(input.path) }),
-        contribute(print3dFiles).impl({ name: 'walk', strength: 'default', run: listFiles }),
+        contribute(print3dModels).impl({ name: 'viewer', strength: 'default', run: input => inThread(input.thread, readModel(input.path)) }),
+        contribute(print3dFiles).impl({ name: 'walk', strength: 'default', run: input => inThread(input.thread, listFiles(input)) }),
         contribute(print3dSetup).impl({ name: 'stored', strength: 'default', run: input => setupOf(input) }),
         contribute(print3dConfigure).impl({ name: 'stored', strength: 'default', run: input => configure(input) }),
-        contribute(print3dSlice).impl({ name: 'orca', strength: 'default', run: runSlice }),
-        contribute(print3dSliceView).impl({ name: 'reader', strength: 'default', run: input => readSlice(input) }),
+        contribute(print3dSlice).impl({ name: 'orca', strength: 'default', run: input => inThread(input.thread, runSlice(input)) }),
+        contribute(print3dSliceView).impl({ name: 'reader', strength: 'default', run: input => inThread(input.thread, readSlice(input)) }),
         ...(options.expose === false
           ? []
           : [

@@ -231,6 +231,8 @@ interface SliceRequest {
   readonly overrides: Readonly<Record<string, string>>
   /** `false`: the file's own placement is kept (`--arrange 0`, a 3MF whose objects stand on the bed). */
   readonly arrange: boolean
+  /** Where the job folder and `<name>.gcode.3mf` go; default the model's own folder. */
+  readonly outputDir?: string | undefined
 }
 
 interface SliceResult {
@@ -315,7 +317,7 @@ const sliceIn = Effect.fn('print3d slice')(function* (input: {
       if (Presets.scopeOf(key) === 'filament' && !Presets.isProtected(key)) filament.values[key] = Presets.apply(filament.values[key], value)
   }
 
-  const outputDir = path.dirname(request.model)
+  const outputDir = request.outputDir ?? path.dirname(request.model)
   const modelName = path.basename(request.model)
   const outputName = `${modelName.replace(/\.[^.]+$/u, '')}.gcode.3mf`
   const unwritable = () => ({

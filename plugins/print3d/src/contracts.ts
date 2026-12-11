@@ -228,11 +228,19 @@ export const SliceView = Schema.Struct({
 export type SliceView = typeof SliceView.Type
 
 const ModelPath = Schema.String.check(Schema.isPattern(/\.(stl|3mf|obj|STL|3MF|OBJ)$/u)).annotate({
-  description: 'A model file of the workspace: `.stl`, `.3mf` or `.obj`, relative to the thread’s workspace or absolute inside it.',
+  description:
+    'A model file: `.stl`, `.3mf` or `.obj`, relative to the thread’s workspace, or absolute (any folder the machine lets maocode read, `~` included).',
 })
 
+/** The thread a page names: its workspace resolves the paths of a call that carries no thread of its own. */
+const ThreadField = Schema.optionalKey(
+  Schema.Trimmed.check(Schema.isNonEmpty()).annotate({
+    description: 'A thread whose workspace resolves the path, for a caller without a thread of its own (the web page); an agent keeps its own.',
+  }),
+)
+
 const SlicedPath = Schema.String.check(Schema.isPattern(/\.gcode\.3mf$/iu)).annotate({
-  description: 'A sliced `.gcode.3mf` of the workspace, as print3d.slice wrote it: relative to the thread’s workspace or absolute.',
+  description: 'A sliced `.gcode.3mf`, as print3d.slice wrote it: relative to the thread’s workspace, or absolute (any folder maocode may read).',
 })
 
 /**
@@ -243,8 +251,8 @@ export const print3dModels = defineOperation({
   id: 'print3d.models',
   kind: 'query',
   description:
-    'Reads a 3D model file (`.stl`, `.3mf` or `.obj`) of the workspace into parts and triangles, for the 3D view: each part’s name, its filament (a 3MF part’s extruder), its box and its triangles, thinned past 60 000 per part for drawing. Read-only; it never slices and sends nothing to a printer. The transcript shows it with an Open 3D view button.',
-  input: Schema.Struct({ path: ModelPath }),
+    'Reads a 3D model file (`.stl`, `.3mf` or `.obj`), in the workspace or any folder maocode may read, into parts and triangles, for the 3D view: each part’s name, its filament (a 3MF part’s extruder), its box and its triangles, thinned past 60 000 per part for drawing. Read-only; it never slices and sends nothing to a printer. The transcript shows it with an Open 3D view button.',
+  input: Schema.Struct({ path: ModelPath, thread: ThreadField }),
   output: Print3dModel,
   error: Print3dFileRefused,
 })
@@ -264,11 +272,7 @@ export const print3dFiles = defineOperation({
   description:
     'Lists the 3D model and sliced files (`.stl`, `.3mf`, `.obj`, `.gcode.3mf`) of the workspace, newest first, with their path and name; it also looks in ignored folders such as `.tmp/` but skips `node_modules`, `.git`, `.jj` and build output. `thread` lists that thread’s workspace when the call carries no thread of its own (the web page). Read-only.',
   input: Schema.Struct({
-    thread: Schema.optionalKey(
-      Schema.Trimmed.check(Schema.isNonEmpty()).annotate({
-        description: 'A thread whose workspace to list, for a caller without a thread of its own (the web page); an agent keeps its own.',
-      }),
-    ),
+    thread: ThreadField,
     limit: Schema.optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 500 }))),
   }),
   output: Schema.Struct({ files: Schema.Array(ModelFile), truncated: Schema.Boolean }),
@@ -343,9 +347,10 @@ export const print3dSlice = defineOperation({
   id: 'print3d.slice',
   kind: 'mutation',
   description:
-    'Slices a 3D model of the workspace with OrcaSlicer and writes `<name>.gcode.3mf` beside it, with the stored setup (print3d.configure; defaults: a Bambu Lab X1 Carbon, 0.2 mm layers, Bambu PLA Basic on a textured PEI plate); fields given here replace the stored ones for this slice only, and `overrides` add to the stored overrides. Answers the output path, time, layers, grams per filament and warnings, read from the sliced file. The transcript shows it with Open slice. Runs only when the user asked for a slice; it never uploads or prints.',
+    'Slices a 3D model with OrcaSlicer and writes `<name>.gcode.3mf` beside it when that folder is in the thread’s workspace, else (a model read from another folder) in the workspace’s `.tmp/print3d/`; `output` says where. It uses the stored setup (print3d.configure; defaults: a Bambu Lab X1 Carbon, 0.2 mm layers, Bambu PLA Basic on a textured PEI plate); fields given here replace the stored ones for this slice only, and `overrides` add to the stored overrides. Answers the output path, time, layers, grams per filament and warnings, read from the sliced file. The transcript shows it with Open slice. Runs only when the user asked for a slice; it never uploads or prints.',
   input: Schema.Struct({
     path: ModelPath,
+    thread: ThreadField,
     ...SetupFields,
     overrides: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
   }),
@@ -361,9 +366,10 @@ export const print3dSliceView = defineOperation({
   id: 'print3d.sliceView',
   kind: 'query',
   description:
-    'Reads a sliced `.gcode.3mf` of the workspace back: the extrusion paths of plate 1 by feature (walls, infill, supports…) and layer, each filament with its material, colour and grams, OrcaSlicer’s time and layer estimates, the key settings of its config block and its warnings. `toolpaths: false` answers the numbers only. Read-only.',
+    'Reads a sliced `.gcode.3mf` back (in the workspace or any folder maocode may read): the extrusion paths of plate 1 by feature (walls, infill, supports…) and layer, each filament with its material, colour and grams, OrcaSlicer’s time and layer estimates, the key settings of its config block and its warnings. `toolpaths: false` answers the numbers only. Read-only.',
   input: Schema.Struct({
     path: SlicedPath,
+    thread: ThreadField,
     toolpaths: Schema.optionalKey(Schema.Boolean.annotate({ description: 'false answers the numbers only, without the extrusion paths (default: true).' })),
   }),
   output: SliceView,
