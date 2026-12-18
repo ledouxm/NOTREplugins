@@ -1,6 +1,6 @@
 # Deferred
 
-Moved from maocode's plans/31-deferred.md on 2026-12-08.
+Moved from notrecode's plans/31-deferred.md on 2026-12-08.
 
 ## 3D print, slices 2–3 and the Print dialog (2026-12-07)
 
@@ -19,7 +19,7 @@ From [3d-print.md](3d-print.md).
 | Pin the printer's certificate (trust on first use or Bambu's CA) | DEFERRED  | MQTT, FTPS and RTSPS accept the printer's self-signed certificate for the configured address only; the access code is the shared secret. Pinning needs a stored fingerprint and a re-pair path.                                              | plans/33 dec. 10           |
 | The access code out of ffmpeg's argv                             | OPEN      | The RTSPS URL carries the code, so another local user can read it in the process list while a camera plays; ffmpeg reads no netrc for RTSP. A local relay would remove it.                                                                   | plans/33 slice 5           |
 | P1/A1 camera (Bambu's JPEG stream on port 6000)                  | DEFERRED  | Proprietary framing; `printers.camera` refuses those models with the hint to use Bambu Handy.                                                                                                                                                | plans/33 dec. 15           |
-| A camera link the CLI mints in its own process                   | OPEN      | `mao printers camera` without a server answers a link only that process could serve; it is useful from the web app or a CLI pointed at `mao serve`.                                                                                          | plans/33 slice 5           |
+| A camera link the CLI mints in its own process                   | OPEN      | `notre printers camera` without a server answers a link only that process could serve; it is useful from the web app or a CLI pointed at `notre serve`.                                                                                          | plans/33 slice 5           |
 | One shared ZIP reader                                            | CANDIDATE | `plugins/printers/src/gcode3mf.ts` and `plugins/print3d/src/mesh.ts` each read ZIPs with `DecompressionStream`; a shared package is worth it at the third reader.                                                                            | plans/33 slice 6           |
 | A separate connection-error field in `PrinterStatus`             | OPEN      | The contract has one `error` line, so it carries the printer's own error, else why it is not connected. A Print… dialog may want both at once; changing the shape is the lead's call.                                                        | plans/33 slice 4           |
 | The project dashboard on a phone                                 | DEFERRED  | The dashboard is a `thread.context` slot item, and a narrow pane shows the context strip and its sheet instead of the column, so a phone sees no dashboard; the palette's `Pin … to this project` and the views themselves still work there. | plans/09 project dashboard |

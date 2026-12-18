@@ -1,5 +1,5 @@
-import { defineOperation } from '@maocode/kernel'
-import { RedactedString } from '@maocode/runtime-contracts/redacted-string'
+import { defineOperation } from '@notrecode/kernel/operation'
+import { RedactedString } from '@notrecode/runtime-contracts/redacted-string'
 import { Schema } from 'effect'
 
 /**
@@ -297,7 +297,7 @@ export type CameraFormat = typeof CameraFormat.Type
 /** The `Content-Type` the camera route answers per format; the MJPEG boundary is the one the transcoder writes. */
 export const cameraContentType = {
   mp4: 'video/mp4',
-  mjpeg: 'multipart/x-mixed-replace;boundary=maocodeframe',
+  mjpeg: 'multipart/x-mixed-replace;boundary=notrecodeframe',
 } as const satisfies Record<CameraFormat, string>
 
 const CameraOptions = Schema.Struct({

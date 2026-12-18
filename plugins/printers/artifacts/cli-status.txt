@@ -1,13 +1,13 @@
-$ mao printers list
-No printer yet. Add one: mao printers add --name "X1C" --model X1C --host 192.168.1.50 --serial … --access-code …
+$ notre printers list
+No printer yet. Add one: notre printers add --name "X1C" --model X1C --host 192.168.1.50 --serial … --access-code …
 [exit 0]
 
-$ mao printers add --name 'Atelier X1C' --model X1C --host 192.168.1.55 --serial secret:BAMBU_X1C_SERIAL --access-code secret:BAMBU_X1C
+$ notre printers add --name 'Atelier X1C' --model X1C --host 192.168.1.55 --serial secret:BAMBU_X1C_SERIAL --access-code secret:BAMBU_X1C
 Added Atelier X1C (X1C) at 192.168.1.55 as p-c02ab0cb
-see it live: mao printers status p-c02ab0cb
+see it live: notre printers status p-c02ab0cb
 [exit 0]
 
-$ mao printers status p-c02ab0cb
+$ notre printers status p-c02ab0cb
 Atelier X1C (X1C) — printing · connected
 job plateau-cartes-1: 12% · layer 1/6 · 79 min left
 nozzle 220/220 °C · bed 55/55 °C · chamber 32 °C
@@ -18,17 +18,17 @@ AMS A · humidity 2/5
   A4: PLA #FFFFFF · Generic PLA
 [exit 0]
 
-$ mao printers list
+$ notre printers list
 id          name         model  address       connection
 p-c02ab0cb  Atelier X1C  X1C    192.168.1.55  connecting
 [exit 0]
 
-$ mao printers add --name 'Atelier X1C' --model X1C --host 192.168.1.55 --serial secret:BAMBU_X1C_SERIAL --access-code secret:BAMBU_X1C
+$ notre printers add --name 'Atelier X1C' --model X1C --host 192.168.1.55 --serial secret:BAMBU_X1C_SERIAL --access-code secret:BAMBU_X1C
 Added Atelier X1C (X1C) at 192.168.1.55 as p-2eae72dd
-see it live: mao printers status p-2eae72dd
+see it live: notre printers status p-2eae72dd
 [exit 0]
 
-$ mao printers status p-2eae72dd
+$ notre printers status p-2eae72dd
 Atelier X1C (X1C) — printing · connected
 job plateau-cartes-1: 17% · layer 1/6 · 74 min left
 nozzle 220/220 °C · bed 55/55 °C · chamber 32 °C
@@ -39,7 +39,7 @@ AMS A · humidity 2/5
   A4: PLA #FFFFFF · Generic PLA
 [exit 0]
 
-$ mao printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
+$ notre printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
 {
   "sent": false,
   "plan": {
@@ -99,11 +99,11 @@ $ mao printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --
   },
   "remoteName": null
 }
-error: mao printers print is destructive and needs a confirmation
-hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+error: notre printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `notre printers print … --yes`.
 [exit 1]
 
-$ mao printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]' --json
+$ notre printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]' --json
 {
   "sent": false,
   "plan": {
@@ -163,10 +163,10 @@ $ mao printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --
   },
   "remoteName": null
 }
-{"schemaVersion":1,"ok":false,"error":{"code":"operation_failed","message":"mao printers print is destructive and needs a confirmation","hint":"Re-run with --yes once you are sure: `mao printers print … --yes`."}}
+{"schemaVersion":1,"ok":false,"error":{"code":"operation_failed","message":"notre printers print is destructive and needs a confirmation","hint":"Re-run with --yes once you are sure: `notre printers print … --yes`."}}
 [exit 1]
 
-$ mao printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
+$ notre printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
 {
   "sent": false,
   "plan": {
@@ -226,11 +226,11 @@ $ mao printers print p-2eae72dd /tmp/claude-1000/printproof/plateau.gcode.3mf --
   },
   "remoteName": null
 }
-error: mao printers print is destructive and needs a confirmation
-hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+error: notre printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `notre printers print … --yes`.
 [exit 1]
 
-$ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
+$ notre printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
 {
   "sent": false,
   "plan": {
@@ -290,11 +290,11 @@ $ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot"
   },
   "remoteName": null
 }
-error: mao printers print is destructive and needs a confirmation
-hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+error: notre printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `notre printers print … --yes`.
 [exit 1]
 
-$ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A3"}]'
+$ notre printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A3"}]'
 {
   "sent": false,
   "plan": {
@@ -354,11 +354,11 @@ $ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot"
   },
   "remoteName": null
 }
-error: mao printers print is destructive and needs a confirmation
-hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+error: notre printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `notre printers print … --yes`.
 [exit 1]
 
-$ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
+$ notre printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A2"}]'
 {
   "sent": false,
   "plan": {
@@ -418,11 +418,11 @@ $ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot"
   },
   "remoteName": null
 }
-error: mao printers print is destructive and needs a confirmation
-hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+error: notre printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `notre printers print … --yes`.
 [exit 1]
 
-$ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A3"}]'
+$ notre printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot":"A3"}]'
 {
   "sent": false,
   "plan": {
@@ -482,11 +482,11 @@ $ mao printers print p-2eae72dd plateau.gcode.3mf --trays '[{"filament":1,"slot"
   },
   "remoteName": null
 }
-error: mao printers print is destructive and needs a confirmation
-hint: Re-run with --yes once you are sure: `mao printers print … --yes`.
+error: notre printers print is destructive and needs a confirmation
+hint: Re-run with --yes once you are sure: `notre printers print … --yes`.
 [exit 1]
 
-$ mao printers status p-2eae72dd
+$ notre printers status p-2eae72dd
 Atelier X1C (X1C) — paused · connected
 job plateau-cartes-1: 17% · layer 1/6 · 74 min left
 nozzle 220/220 °C · bed 55/55 °C · chamber 32 °C

@@ -2,7 +2,7 @@
 import { HtmlScene } from '@effect/ui/html/testing'
 import { Locator } from '@effect/ui/testing'
 import { assert, describe, it } from '@effect/vitest'
-import { IslandEvents } from '@maocode/web-plugin'
+import { IslandEvents } from '@notrecode/web-plugin'
 import { Effect } from 'effect'
 import { Catalog } from '../src/catalog.ts'
 import type { PrinterStatus, PrinterSummary } from '../src/contracts.ts'
@@ -49,7 +49,7 @@ describe('the printers panel', () => {
   it('opens beside the thread, one tab per printer, from the palette', () => {
     assert.deepInclude(printersPanel, { id: 'printers.panel', opensIn: 'right', multiple: true, instanceKey: 'printerId' })
     // Prebuilt in the plugin's own ui/ folder (node --run build), so a page that does not bundle printers draws it.
-    assert.deepStrictEqual(printersPanel.source, { _tag: 'Island', module: 'maocode-plugin-printers/ui/panel', path: 'ui/panel.js', style: 'ui/panel.css' })
+    assert.deepStrictEqual(printersPanel.source, { _tag: 'Island', module: 'notrecode-plugin-printers/ui/panel', path: 'ui/panel.js', style: 'ui/panel.css' })
     assert.strictEqual(openPrintersCommand.run.kind, 'printers.panel')
   })
 

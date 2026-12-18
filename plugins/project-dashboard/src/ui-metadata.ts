@@ -1,5 +1,5 @@
-import { PageCommands } from '@maocode/runtime-contracts/page-commands'
-import type { UiContribution } from '@maocode/runtime-contracts/ui'
+import { PageCommands } from '@notrecode/runtime-contracts/page-commands'
+import type { UiContribution } from '@notrecode/runtime-contracts/ui'
 import { Schema } from 'effect'
 
 /**
@@ -15,7 +15,7 @@ export const dashboardItem = {
   title: 'Project dashboard',
   before: ['core:context'],
   when: [{ param: 'threadId', not: '' }],
-  source: { _tag: 'Island', module: 'maocode-plugin-project-dashboard/ui/dashboard', path: 'ui/dashboard.js', style: 'ui/dashboard.css' },
+  source: { _tag: 'Island', module: 'notrecode-plugin-project-dashboard/ui/dashboard', path: 'ui/dashboard.js', style: 'ui/dashboard.css' },
 } satisfies UiContribution
 
 /**

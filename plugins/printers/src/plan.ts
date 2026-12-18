@@ -19,7 +19,7 @@ const remoteName = (file: string) => {
     .replace(/[^A-Za-z0-9._-]+/gu, '_')
     .replace(/^[._]+/u, '')
     .slice(0, 60)
-  return `${safe === '' ? 'maocode-print' : safe}.gcode.3mf`
+  return `${safe === '' ? 'notrecode-print' : safe}.gcode.3mf`
 }
 
 interface PlanInput {

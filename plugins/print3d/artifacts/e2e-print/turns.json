@@ -2,7 +2,7 @@
   {
     "match": "printer screenshot",
     "text": [
-      "Here are the two pictures you asked for.\n\nThe printer panel I captured earlier, from the temp folder:\n\n![Printer panel](/tmp/maocode-e2e-printer-shot.png)\n\nAnd the render saved in the project:\n\n![3D render](renders/preview.png)\n"
+      "Here are the two pictures you asked for.\n\nThe printer panel I captured earlier, from the temp folder:\n\n![Printer panel](/tmp/notrecode-e2e-printer-shot.png)\n\nAnd the render saved in the project:\n\n![3D render](renders/preview.png)\n"
     ]
   },
   { "match": "printer screenshot", "toolCalls": [{ "id": "s1", "name": "tools_search", "params": { "query": "select:print3d.models" } }] },

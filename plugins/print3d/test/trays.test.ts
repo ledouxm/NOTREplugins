@@ -1,5 +1,5 @@
 import { assert, describe, it } from '@effect/vitest'
-import type { AmsTray, PrinterStatus } from 'maocode-plugin-printers/contracts'
+import type { AmsTray, PrinterStatus } from 'notrecode-plugin-printers/contracts'
 import { Trays } from '../src/trays.ts'
 
 /**

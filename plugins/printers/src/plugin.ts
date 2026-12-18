@@ -1,10 +1,13 @@
-import { contribute, definePlugin, Kernel, whenLoaded } from '@maocode/kernel'
-import { exposeTools } from '@maocode/mcp/contracts'
-import { serveUiFolder } from '@maocode/docklayout/serve-ui'
-import { contributeHttpStream, type HttpStream, httpStreamPrefix } from '@maocode/runtime-contracts/http-streams'
-import { contributeUi } from '@maocode/runtime-contracts/ui'
-import { migrate } from '@maocode/storage'
-import { makeResolver } from '@maocode/tools-core/workspace'
+import { contribute } from '@notrecode/kernel/contribution'
+import { Kernel } from '@notrecode/kernel/kernel-service'
+import { definePlugin } from '@notrecode/kernel/plugin'
+import { whenLoaded } from '@notrecode/kernel/when-loaded'
+import { exposeTools } from '@notrecode/runtime-contracts/exposure'
+import { serveUiFolder } from '@notrecode/runtime-contracts/ui-host'
+import { contributeHttpStream, type HttpStream, httpStreamPrefix } from '@notrecode/runtime-contracts/http-streams'
+import { contributeUi } from '@notrecode/runtime-contracts/ui'
+import { migrate } from '@notrecode/storage'
+import { makeResolver } from '@notrecode/tools-core/workspace'
 import { Clock, Duration, Effect, FileSystem, Option, Path, Redacted, Schema, Sink, Stream } from 'effect'
 import { ChildProcessSpawner } from 'effect/process'
 import { Camera, type CameraSettings, type CameraSource, cameraDefaults } from './camera.ts'
@@ -68,6 +71,7 @@ const cameraHttpStream = {
   plugin: 'printers',
   path: 'camera',
   operation: printersCameraStream.id,
+  authorization: 'plugin-link',
   description: 'A printer’s live camera, as printers.camera linked it.',
   param: 'printerId',
   query: ['token'],
@@ -132,7 +136,7 @@ export const printersPlugin = (options: PrintersPluginOptions) =>
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
       const resolve = yield* makeResolver
       const fleet = yield* makeFleet({ link: options.link, reconnectMin: options.reconnectMin, reconnectMax: options.reconnectMax })
-      // Sessions start with the first printers call in this process, not at boot: a `mao` command that never asks a
+      // Sessions start with the first printers call in this process, not at boot: a `notre` command that never asks a
       // printer anything never connects to one, and the server connects once something (the panel, an agent) asks.
       let started = false
       const ensureStarted = Effect.suspend(() => {
@@ -213,7 +217,7 @@ export const printersPlugin = (options: PrintersPluginOptions) =>
                 configRefused(
                   'secret-store',
                   'the access code could not be stored in the secret store',
-                  'Run `mao doctor` to check the secret stores, or store it yourself with `mao secrets set` and pass `secret:ALIAS`.',
+                  'Run `notre doctor` to check the secret stores, or store it yourself with `notre secrets set` and pass `secret:ALIAS`.',
                 ),
               ),
             )
@@ -226,7 +230,7 @@ export const printersPlugin = (options: PrintersPluginOptions) =>
       const rowOf = (printerId: string) =>
         Effect.flatMap(store.all, rows =>
           Option.match(Option.fromNullishOr(rows.find(row => row.id === printerId)), {
-            onNone: () => Effect.fail(configRefused('unknown-printer', `no printer has the id ${printerId}`, 'List the printers with `mao printers list`.')),
+            onNone: () => Effect.fail(configRefused('unknown-printer', `no printer has the id ${printerId}`, 'List the printers with `notre printers list`.')),
             onSome: Effect.succeed,
           }),
         )
@@ -245,7 +249,7 @@ export const printersPlugin = (options: PrintersPluginOptions) =>
           return yield* configRefused(
             'duplicate',
             `${duplicate.name} already uses ${checked.host}`,
-            `Change that printer instead: \`mao printers update ${duplicate.id} …\`.`,
+            `Change that printer instead: \`notre printers update ${duplicate.id} …\`.`,
           )
         const id = `p-${crypto.randomUUID().slice(0, 8)}`
         const accessCode = yield* codeReference(id, input.accessCode)
@@ -272,7 +276,7 @@ export const printersPlugin = (options: PrintersPluginOptions) =>
           return yield* configRefused(
             'duplicate',
             `${duplicate.name} already uses ${checked.host}`,
-            `Change that printer instead: \`mao printers update ${duplicate.id} …\`.`,
+            `Change that printer instead: \`notre printers update ${duplicate.id} …\`.`,
           )
         const accessCode = input.accessCode === undefined ? current.access_code : yield* codeReference(current.id, input.accessCode)
         const row: PrinterRow = { ...current, ...checked, access_code: accessCode, updated_at: yield* Clock.currentTimeMillis }
@@ -301,14 +305,14 @@ export const printersPlugin = (options: PrintersPluginOptions) =>
           return {
             removed: false,
             printer: summary,
-            hint: `Nothing was removed. Run it again with confirm: true (\`mao printers remove ${current.id} --confirm\`) to forget ${current.name}.`,
+            hint: `Nothing was removed. Run it again with confirm: true (\`notre printers remove ${current.id} --confirm\`) to forget ${current.name}.`,
           }
         yield* store.remove(current.id)
         yield* fleet.stop(current.id)
         return {
           removed: true,
           printer: summary,
-          hint: `${current.name} is forgotten. Its access code stays stored as ${current.access_code}; \`mao secrets remove ${alias} --confirm\` deletes it.`,
+          hint: `${current.name} is forgotten. Its access code stays stored as ${current.access_code}; \`notre secrets remove ${alias} --confirm\` deletes it.`,
         }
       })
 
@@ -341,7 +345,7 @@ export const printersPlugin = (options: PrintersPluginOptions) =>
           return yield* new PrinterRefused({
             reason: 'busy',
             message: `${now.printer.name} is ${now.state}, so there is nothing to ${controlVerb[input.action]}`,
-            hint: 'Read its state with `mao printers status`, then retry.',
+            hint: 'Read its state with `notre printers status`, then retry.',
           })
         if (input.confirm !== true)
           return {
@@ -415,7 +419,7 @@ export const printersPlugin = (options: PrintersPluginOptions) =>
           return yield* new PrinterRefused({
             reason: 'busy',
             message: `a print is already being sent to ${now.printer.name}`,
-            hint: 'Wait for it to start, then check `mao printers status`.',
+            hint: 'Wait for it to start, then check `notre printers status`.',
           })
         sending.add(input.printerId)
         return yield* Effect.gen(function* () {

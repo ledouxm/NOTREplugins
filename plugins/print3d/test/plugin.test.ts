@@ -1,11 +1,13 @@
 import * as NodeServices from '@effect/platform-node/NodeServices'
 import { assert, describe, it } from '@effect/vitest'
-import { layoutPlugin } from '@maocode/docklayout/plugin'
-import { contribute, definePlugin, type Invocation, makeKernel, withInvocation } from '@maocode/kernel'
-import { printersList, printersPrint, printersStatus } from 'maocode-plugin-printers/contracts'
-import { uiContributions } from '@maocode/runtime-contracts/ui'
-import { SqlitePlatform } from '@maocode/storage-sqlite'
-import { workspaceRoot } from '@maocode/tools-core/contracts'
+import { contribute } from '@notrecode/kernel/contribution'
+import { type Invocation, withInvocation } from '@notrecode/kernel/invocation'
+import { makeKernel } from '@notrecode/kernel/kernel'
+import { definePlugin } from '@notrecode/kernel/plugin'
+import { printersList, printersPrint, printersStatus } from 'notrecode-plugin-printers/contracts'
+import { uiContributions } from '@notrecode/runtime-contracts/ui'
+import { SqlitePlatform } from '@notrecode/storage-sqlite'
+import { workspaceRoot } from '@notrecode/tools-core/contracts'
 import { Effect, FileSystem, Path } from 'effect'
 import { print3dConfigure, print3dFiles, print3dModels, print3dSetup, print3dSlice, print3dSliceView } from '../src/contracts.ts'
 import { print3dPlugin } from '../src/index.ts'
@@ -18,6 +20,14 @@ import { testPrintersPlugin } from './printers-fixture.ts'
  */
 
 const agent: Invocation = { participant: { id: 'agent:coder', kind: 'agent' }, scope: {}, correlationId: 'c1' }
+
+/** The registry the web app's layout plugin owns, with no entries of its own: print3d's declarations are all it lists. */
+const uiBase = definePlugin({
+  id: 'test-ui',
+  version: '1.0.0',
+  operations: [uiContributions],
+  setup: Effect.succeed([contribute(uiContributions).impl({ name: 'base', strength: 'default', run: () => Effect.succeed([]) })]),
+})
 
 const harness = Effect.gen(function* () {
   const path = yield* Path.Path
@@ -227,7 +237,7 @@ describe('print3d through the kernel', () => {
     Effect.gen(function* () {
       const { database, root, profiles } = yield* harness
       yield* Effect.gen(function* () {
-        const alone = yield* makeKernel([layoutPlugin(), root, plugin(profiles)])
+        const alone = yield* makeKernel([uiBase, root, plugin(profiles)])
         const entries = yield* alone.invoke(uiContributions, {})
         const ours = entries.filter(entry => entry.plugin === 'print3d')
         assert.deepStrictEqual(ours.map(entry => `${entry._tag}:${entry.id}`).toSorted(), [

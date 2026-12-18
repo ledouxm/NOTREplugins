@@ -53,7 +53,7 @@ const upload = Effect.fn('printer ftps upload')(function* (input: {
   const failed = (message: string, hint: string) => new PrinterRefused({ reason: 'upload-failed', message, hint })
   return yield* Effect.scoped(
     Effect.gen(function* () {
-      const folder = yield* fs.makeTempDirectoryScoped({ prefix: 'maocode-printer-upload-' })
+      const folder = yield* fs.makeTempDirectoryScoped({ prefix: 'notrecode-printer-upload-' })
       const netrc = path.join(folder, 'netrc')
       yield* fs.writeFileString(netrc, `machine ${input.host} login bblp password ${Redacted.value(input.accessCode)}\n`, { mode: 0o600 })
       const handle = yield* input.spawner.spawn(

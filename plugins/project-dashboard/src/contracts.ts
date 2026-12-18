@@ -1,4 +1,4 @@
-import { defineOperation } from '@maocode/kernel'
+import { defineOperation } from '@notrecode/kernel/operation'
 import { Schema } from 'effect'
 
 /**
@@ -54,9 +54,9 @@ export const maxLinks = 24
 
 const Where = {
   thread: Schema.optionalKey(
-    Schema.String.annotate({ description: 'A thread of the project, as `mao threads list` prints it; its folder names the project.' }),
+    Schema.String.annotate({ description: 'A thread of the project, as `notre threads list` prints it; its folder names the project.' }),
   ),
-  project: Schema.optionalKey(Schema.Trimmed.check(Schema.isNonEmpty()).annotate({ description: 'The project folder, as `mao projects list` prints it.' })),
+  project: Schema.optionalKey(Schema.Trimmed.check(Schema.isNonEmpty()).annotate({ description: 'The project folder, as `notre projects list` prints it.' })),
 }
 
 export const projectDashboardGet = defineOperation({
@@ -106,7 +106,7 @@ export const projectDashboardRemoveLink = defineOperation({
   kind: 'mutation',
   description:
     "Unpin one quick link from a project's dashboard (its `link` id, from `projectDashboard.get`). What it opens is untouched; `projectDashboard.addLink` pins it again. Runs only when the user asked.",
-  input: Schema.Struct({ ...Where, link: Schema.NonEmptyString.annotate({ description: 'The link id, as `mao dashboard show` prints it.' }) }),
+  input: Schema.Struct({ ...Where, link: Schema.NonEmptyString.annotate({ description: 'The link id, as `notre dashboard show` prints it.' }) }),
   output: Schema.Struct({ removed: Schema.Boolean }),
   error: DashboardRefused,
 })
@@ -117,7 +117,7 @@ export const projectDashboardCustomize = defineOperation({
   description:
     "Start a thread in the project's folder that changes its dashboard as `request` asks: the thread gets the ask and how the dashboard is made (its links through `projectDashboard.*`, other blocks as a plugin's context card), and its agent starts at once. The thread on screen is untouched. Spends model tokens: runs only when the user asked.",
   input: Schema.Struct({
-    thread: Schema.String.annotate({ description: 'A thread of the project, as `mao threads list` prints it.' }),
+    thread: Schema.String.annotate({ description: 'A thread of the project, as `notre threads list` prints it.' }),
     request: Schema.Trimmed.check(Schema.isNonEmpty(), Schema.isMaxLength(4_000)).annotate({ description: 'What to change, in your words.' }),
   }),
   output: Schema.Struct({ threadId: Schema.String, title: Schema.String, runId: Schema.String }),

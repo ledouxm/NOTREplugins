@@ -1,4 +1,4 @@
-import { Secrets } from '@maocode/runtime-contracts/secrets'
+import { Secrets } from '@notrecode/runtime-contracts/secrets'
 import { Clock, Deferred, Duration, Effect, FiberMap, Option, PubSub, Queue, Redacted, Stream } from 'effect'
 import type * as Socket from 'effect/socket/Socket'
 import { Catalog } from './catalog.ts'
@@ -107,7 +107,7 @@ export const makeFleet = Effect.fn('printers fleet start')(function* (options: F
         const alias = missing.slice('secret:'.length)
         yield* set(entry, {
           connection: 'error',
-          problem: `${missing} is not set in the secret store, so ${entry.row.name} cannot connect. Store it with \`mao secrets set ${alias}\` or give the printer its code again with \`mao printers update ${entry.row.id} --access-code …\`.`,
+          problem: `${missing} is not set in the secret store, so ${entry.row.name} cannot connect. Store it with \`notre secrets set ${alias}\` or give the printer its code again with \`notre printers update ${entry.row.id} --access-code …\`.`,
         })
         return yield* Effect.never
       }
@@ -119,7 +119,7 @@ export const makeFleet = Effect.fn('printers fleet start')(function* (options: F
         if (outcome._tag === 'Failure' && outcome.failure._tag === 'MqttRefused') {
           yield* set(entry, {
             connection: 'error',
-            problem: `${entry.row.name} refused the login: ${outcome.failure.message}. Check the access code on the printer (Settings › Network, LAN only), then \`mao printers update ${entry.row.id} --access-code …\`.`,
+            problem: `${entry.row.name} refused the login: ${outcome.failure.message}. Check the access code on the printer (Settings › Network, LAN only), then \`notre printers update ${entry.row.id} --access-code …\`.`,
           })
           return yield* Effect.never
         }
@@ -188,7 +188,7 @@ export const makeFleet = Effect.fn('printers fleet start')(function* (options: F
     new PrinterRefused({
       reason: 'unknown-printer',
       message: `no printer has the id ${printerId}`,
-      hint: 'List the printers with `mao printers list`, or add one with `mao printers add`.',
+      hint: 'List the printers with `notre printers list`, or add one with `notre printers add`.',
     })
 
   const require = (printerId: string) =>
@@ -285,7 +285,7 @@ export const makeFleet = Effect.fn('printers fleet start')(function* (options: F
           return yield* new PrinterRefused({
             reason: 'offline',
             message: `${entry.row.access_code} is not set in the secret store`,
-            hint: `Give ${entry.row.name} its access code again: \`mao printers update ${entry.row.id} --access-code …\`.`,
+            hint: `Give ${entry.row.name} its access code again: \`notre printers update ${entry.row.id} --access-code …\`.`,
           })
         return { host: entry.row.host, accessCode: code.value, row: entry.row }
       }),

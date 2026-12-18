@@ -1,6 +1,6 @@
 # Verification debt
 
-Moved from maocode's plans/17-verification-debt.md on 2026-12-08.
+Moved from notrecode's plans/17-verification-debt.md on 2026-12-08.
 
 ## P3D — 3D view, slicing and the Print dialog (3d-print.md)
 

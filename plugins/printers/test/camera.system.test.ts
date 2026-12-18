@@ -1,18 +1,20 @@
 import * as NodeServices from '@effect/platform-node/NodeServices'
 import * as NodeSocket from '@effect/platform-node/NodeSocket'
 import { assert, describe, it } from '@effect/vitest'
-import { contribute, definePlugin, makeKernel } from '@maocode/kernel'
+import { contribute } from '@notrecode/kernel/contribution'
+import { makeKernel } from '@notrecode/kernel/kernel'
+import { definePlugin } from '@notrecode/kernel/plugin'
 import { printersAdd, printersCamera } from '../src/contracts.ts'
 import { printersPlugin } from '../src/plugin.ts'
-import { SecretNotFound, Secrets } from '@maocode/runtime-contracts/secrets'
-import { workspaceReadRoots, workspaceRoot } from '@maocode/tools-core/contracts'
-import { SqlitePlatform } from '@maocode/storage-sqlite'
-import { makeNodeHttpServer } from '@maocode/transport'
+import { SecretNotFound, Secrets } from '@notrecode/runtime-contracts/secrets'
+import { workspaceReadRoots, workspaceRoot } from '@notrecode/tools-core/contracts'
+import { SqlitePlatform } from '@notrecode/storage-sqlite'
+import { makeNodeHttpServer } from '@notrecode/transport'
 import { Duration, Effect, FileSystem, Layer, Option, Redacted, Schedule, Stream } from 'effect'
 import { HttpServer } from 'effect/http'
 import { ChildProcess, ChildProcessSpawner } from 'effect/process'
-import { httpStreams, httpStreamsBase } from '@maocode/runtime-contracts/http-streams'
-import { httpStreamsRoute } from '@maocode/runtime'
+import { httpStreams, httpStreamsBase } from '@notrecode/runtime-contracts/http-streams'
+import { httpStreamsRoute } from '@notrecode/runtime'
 
 /**
  * The camera stream printers declares (`/plugins/printers/camera/…`, the runtime's generic HTTP stream route) end to end
@@ -62,7 +64,7 @@ const alive = (pid: number) =>
 
 const setup = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
-  const root = yield* fs.makeTempDirectoryScoped({ prefix: 'maocode-camera-' })
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: 'notrecode-camera-' })
   const started: Array<number> = []
   const kernel = yield* makeKernel([
     definePlugin({ id: 'runtime', version: '1', operations: [httpStreams], setup: Effect.succeed([httpStreamsBase]) }),
@@ -148,8 +150,8 @@ describe.skipIf(ffmpeg === undefined)('printer camera route', () => {
         const { kernel, base, printer, started } = yield* setup
         const link = yield* kernel.invoke(printersCamera, { printerId: printer.id, fps: 5, width: 320, format: 'mjpeg' })
         const viewer = yield* open(`${base}${link.url}&format=mjpeg`, 2048)
-        assert.strictEqual(viewer.type, 'multipart/x-mixed-replace;boundary=maocodeframe')
-        assert.include(new TextDecoder().decode(viewer.head.subarray(0, 64)), '--maocodeframe')
+        assert.strictEqual(viewer.type, 'multipart/x-mixed-replace;boundary=notrecodeframe')
+        assert.include(new TextDecoder().decode(viewer.head.subarray(0, 64)), '--notrecodeframe')
         viewer.abort()
         const token = Option.getOrElse(Option.fromNullishOr(new URLSearchParams(link.url.split('?')[1]).get('token')), () => '')
         const foreign = yield* open(`${base}/plugins/printers/camera/p-other?token=${token}`, 1)

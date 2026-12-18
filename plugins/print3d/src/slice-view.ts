@@ -96,8 +96,8 @@ const configBlock = (gcode: string): Map<string, string> => {
   return config
 }
 
-/** A preset name as a person picked it: the `maocode N · ` a slice prefixes to keep two filaments apart comes off. */
-const presetName = (name: string | null | undefined): string | null => (name === null || name === undefined ? null : name.replace(/^maocode(?: \d+)? · /u, ''))
+/** A preset name as a person picked it: the `notrecode N · ` a slice prefixes (`maocode N · ` before the rename) to keep two filaments apart comes off. */
+const presetName = (name: string | null | undefined): string | null => (name === null || name === undefined ? null : name.replace(/^(?:notrecode|maocode)(?: \d+)? · /u, ''))
 
 /** A per-filament config value (`#FFFFFF;#161616`), one entry per filament; empty entries are null. */
 const filamentList = (value: string | undefined): ReadonlyArray<string | null> =>

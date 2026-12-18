@@ -1,13 +1,13 @@
 import { Command, Component, Mount, Subscription, UiSchema } from '@effect/ui'
 import { Html } from '@effect/ui/html'
-import { css } from '@maocode/design/css'
-import { IslandEvents, IslandInstance, type IslandModule, IslandParams } from '@maocode/web-plugin'
-import { buttonClasses } from '@maocode/web-plugin/button-classes'
-import { KernelClient } from '@maocode/web-plugin/client'
-import { describeError } from '@maocode/web-plugin/errors'
-import { iconMasks } from '@maocode/web-plugin/icons'
-import { panelClasses, PanelParts } from '@maocode/web-plugin/panel'
-import { SelectField } from '@maocode/web-plugin/select-field'
+import { css } from '@notrecode/design/css'
+import { IslandEvents, IslandInstance, type IslandModule, IslandParams } from '@notrecode/web-plugin'
+import { buttonClasses } from '@notrecode/web-plugin/button-classes'
+import { KernelClient } from '@notrecode/web-plugin/client'
+import { describeError } from '@notrecode/web-plugin/errors'
+import { iconMasks } from '@notrecode/web-plugin/icons'
+import { panelClasses, PanelParts } from '@notrecode/web-plugin/panel'
+import { SelectField } from '@notrecode/web-plugin/select-field'
 import { Effect, Option, Queue, Redacted, Schema, Stream } from 'effect'
 import {
   type AmsTray,
@@ -137,7 +137,7 @@ export class RefreshPrinter extends Command.Service<RefreshPrinter>()('printers-
 
 /**
  * Where the server answers HTTP: the page's own origin when the server serves it (the owner's HTTPS address included,
- * a relative link), else the transport's, which a dev page names in its `maocode-ws` tag.
+ * a relative link), else the transport's, which a dev page names in its `notrecode-ws` tag.
  */
 /** Whether this browser decodes the H.264 the MP4 stream carries (x264's High profile, level 4.0). */
 const playsH264 = () => document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"') !== ''
@@ -162,7 +162,7 @@ export class LinkCamera extends Command.Service<LinkCamera>()('printers-panel/Li
         const format = input.format === 'mp4' && !playsH264() ? 'mjpeg' : input.format
         return client.invoke(printersCamera, { printerId: input.printerId, fps: quality.fps, bitrate: quality.bitrate, width: quality.width, format }).pipe(
           Effect.map(link => {
-            const ws = document.querySelector('meta[name="maocode-ws"]')?.getAttribute('content') ?? ''
+            const ws = document.querySelector('meta[name="notrecode-ws"]')?.getAttribute('content') ?? ''
             const base = ws === '' ? '' : originOf(ws)
             return PrintersMessage.CameraLinked({ url: `${base}${link.url}&format=${link.format}`, format: link.format })
           }),
@@ -747,7 +747,7 @@ const view = (h: Html.H<PrintersMessage>, model: Model) => {
         ? PanelParts.loading(h, { label: 'Reading the printers' })
         : PanelParts.error(h, {
             message: model.error,
-            recovery: 'Check the printers plugin is on (`mao plugins enable printers`), then retry.',
+            recovery: 'Check the printers plugin is on (`notre plugins enable printers`), then retry.',
             action: { label: 'Retry', onPress: PrintersMessage.Settled() },
           }),
     )

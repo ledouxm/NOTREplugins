@@ -15,7 +15,7 @@ The shell knows no project: the dashboard is a slot item of `thread.context`, dr
 | `projectDashboard.removeLink`   | mutation | Unpins one link; what it opens is untouched                                                            |
 | `projectDashboard.customize`    | mutation | `threads.create` in the folder, `messages.send` with the ask and the dashboard's contract, `agent.run` |
 
-Every operation is a tool, an MCP tool and a `mao dashboard …` command (`show`, `destinations`, `pin`, `unpin`,
+Every operation is a tool, an MCP tool and a `notre dashboard …` command (`show`, `destinations`, `pin`, `unpin`,
 `customize`). The palette pins a view with `Pin <view> to this project` (`page.projectdashboard.pin`).
 
 Links live in this plugin's own SQLite table (`project_dashboard_links`), keyed by the folder, at most 24 per project.

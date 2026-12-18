@@ -14,7 +14,7 @@ to the printer (MQTT subscribe + `pushall`, the camera stream). No secret value 
 | [panel-printing-phone.png](panel-printing-phone.png)     | 390×844 touch, light | same instance and actions                                                                                  | `Live`            |
 | [panel-desktop.png](panel-desktop.png)                   | 1280×800, light      | same actions, ten minutes later: the printer had paused itself with its own error 0700_8006                | `Live`            |
 | [panel-phone.png](panel-phone.png)                       | 390×844 touch, light | same                                                                                                       | `Live`            |
-| [cli-status.txt](cli-status.txt)                         | —                    | `mao printers list/add/status/print` on the scratch home (`$S mao --pass-env …`), paths and ports scrubbed | —                 |
+| [cli-status.txt](cli-status.txt)                         | —                    | `notre printers list/add/status/print` on the scratch home (`$S notre --pass-env …`), paths and ports scrubbed | —                 |
 
 The printing pair shows the job (`plateau-cartes-1`, 12 %, layer 1/6), nozzle 220/220 °C, bed 55/55 °C, chamber 32 °C,
 AMS A (humidity 2/5, 22 °C) with A1 PLA #161616 feeding, A2 PLA #F98C36, A3 PETG #161616, A4 PLA #FFFFFF, the external

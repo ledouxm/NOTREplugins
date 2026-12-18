@@ -1,9 +1,9 @@
 {
-  "name": "maocode-plugin-printers",
+  "name": "notrecode-plugin-printers",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "3D printers on the LAN (Bambu Lab first) for maocode: live state, AMS spools, the camera stream, and printing a sliced file.",
+  "description": "3D printers on the LAN (Bambu Lab first) for notrecode: live state, AMS spools, the camera stream, and printing a sliced file.",
   "type": "module",
   "exports": {
     ".": "./printers.plugin.ts",
@@ -12,13 +12,11 @@
   },
   "peerDependencies": {
     "@effect/platform-node": "*",
-    "@maocode/docklayout": "*",
-    "@maocode/kernel": "*",
-    "@maocode/mcp": "*",
-    "@maocode/runtime": "*",
-    "@maocode/runtime-contracts": "*",
-    "@maocode/storage": "*",
-    "@maocode/tools-core": "*",
+    "@notrecode/kernel": "*",
+    "@notrecode/runtime": "*",
+    "@notrecode/runtime-contracts": "*",
+    "@notrecode/storage": "*",
+    "@notrecode/tools-core": "*",
     "effect": "*"
   },
   "islands": [

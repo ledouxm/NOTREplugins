@@ -1,10 +1,10 @@
-import { definePlugin } from '@maocode/kernel'
+import { definePlugin } from '@notrecode/kernel/plugin'
 import { Effect, Path } from 'effect'
 import { print3dPlugin } from './src/plugin.ts'
 
 /**
- * The print3d plugin as maocode loads it: from `plugins.directories` while developing (hot, with
- * `plugins.imports: 'closure'`), or installed (`mao plugins install`). It reads a model file only when someone opens it,
+ * The print3d plugin as notrecode loads it: from `plugins.directories` while developing (hot, with
+ * `plugins.imports: 'closure'`), or installed (`notre plugins install`). It reads a model file only when someone opens it,
  * and finds OrcaSlicer (the Flatpak, then `orca-slicer` on the PATH) the first time a slice asks.
  */
 const plugin = print3dPlugin()

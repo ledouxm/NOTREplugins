@@ -1,9 +1,13 @@
-import { contribute, CurrentInvocation, definePlugin, whenLoaded, withInvocation, type Kernel } from '@maocode/kernel'
-import { exposeTools } from '@maocode/mcp/contracts'
-import { serveUiFolder } from '@maocode/docklayout/serve-ui'
-import { contributeUi } from '@maocode/runtime-contracts/ui'
-import { migrate } from '@maocode/storage'
-import { makeResolver } from '@maocode/tools-core/workspace'
+import { contribute } from '@notrecode/kernel/contribution'
+import { CurrentInvocation, withInvocation } from '@notrecode/kernel/invocation'
+import { type Kernel } from '@notrecode/kernel/kernel-service'
+import { definePlugin } from '@notrecode/kernel/plugin'
+import { whenLoaded } from '@notrecode/kernel/when-loaded'
+import { exposeTools } from '@notrecode/runtime-contracts/exposure'
+import { serveUiFolder } from '@notrecode/runtime-contracts/ui-host'
+import { contributeUi } from '@notrecode/runtime-contracts/ui'
+import { migrate } from '@notrecode/storage'
+import { makeResolver } from '@notrecode/tools-core/workspace'
 import { Clock, Effect, FileSystem, Path } from 'effect'
 import { ChildProcessSpawner } from 'effect/process'
 import { SqlClient } from 'effect/sql'
@@ -387,13 +391,13 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
             if (id !== undefined && !entries.some(entry => entry.id === id || entry.name === id))
               return yield* new Print3dConfigureRefused({
                 message: `no ${field} preset named ${id} is installed`,
-                hint: `\`mao print3d setup --json\` lists the ${field} presets this OrcaSlicer ships.`,
+                hint: `\`notre print3d setup --json\` lists the ${field} presets this OrcaSlicer ships.`,
               })
           for (const filament of input.filaments ?? [])
             if (!snapshot.presets.filaments.some(entry => entry.id === filament.preset || entry.name === filament.preset))
               return yield* new Print3dConfigureRefused({
                 message: `no filament preset named ${filament.preset} is installed`,
-                hint: '`mao print3d setup --json` lists the filament presets made for this printer.',
+                hint: '`notre print3d setup --json` lists the filament presets made for this printer.',
               })
         }
         const overrides: Record<string, string> = input.resetAll === true ? {} : { ...now.setup.overrides }
@@ -449,7 +453,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
           reason: detail._tag === 'PathOutsideWorkspace' ? 'outside-workspace' : 'not-found',
           path: input,
           message: detail.message ?? `the file ${input} cannot be read`,
-          hint: detail.hint ?? "Pass a path inside the thread's workspace or the home folder; `mao fs ls` lists what is there.",
+          hint: detail.hint ?? "Pass a path inside the thread's workspace or the home folder; `notre fs ls` lists what is there.",
         })
       }
 
@@ -597,7 +601,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
         if (snapshot.kind === 'missing') return yield* new Print3dSliceRefused({ message: 'OrcaSlicer was not found on this host', hint: snapshot.hint })
         // SAFETY: a resolver failure is raised by fs or by the path guard, each carrying a message.
         const messageOf = (error: unknown) => (error as { readonly message?: string }).message ?? 'unknown error'
-        // The model is only read, so it may sit in any folder maocode reads (another project, `~/code/…`).
+        // The model is only read, so it may sit in any folder notrecode reads (another project, `~/code/…`).
         const located = yield* resolve(input.path, 'read').pipe(
           Effect.mapError(
             error =>
@@ -620,7 +624,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
                 error =>
                   new Print3dSliceRefused({
                     message: `the slice of ${located.absolute} has nowhere to go: ${messageOf(error)}`,
-                    hint: 'Open the thread on a project folder (`mao threads set-project`), or move the model into it.',
+                    hint: 'Open the thread on a project folder (`notre threads set-project`), or move the model into it.',
                   }),
               ),
             ),
@@ -710,7 +714,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
                         _tag: 'Text',
                         lines: [
                           '{name} — {format}, {triangles} triangles in {parts|count} part(s)',
-                          { status: 'open it in the 3D view: mao page print3d.view path={path}' },
+                          { status: 'open it in the 3D view: notre page print3d.view path={path}' },
                         ],
                       },
                     },
@@ -721,7 +725,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
                       cli: { capabilities: [] },
                       render: {
                         _tag: 'Text',
-                        lines: [{ each: 'files', lines: ['{path}'] }, { status: 'open one in the 3D view: mao page print3d.view path=<path>' }],
+                        lines: [{ each: 'files', lines: ['{path}'] }, { status: 'open one in the 3D view: notre page print3d.view path=<path>' }],
                       },
                     },
                     {
@@ -758,7 +762,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
                           '[[{time}]][[ · {layers} layers]][[ · {grams} g]]',
                           { each: 'filaments', lines: ['  filament {index}: [[{material} ]][[{colour} ]][[{grams} g]]'] },
                           '{output}',
-                          { status: 'open it: mao page print3d.view path={output}' },
+                          { status: 'open it: notre page print3d.view path={output}' },
                         ],
                       },
                     },

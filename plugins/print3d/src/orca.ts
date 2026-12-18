@@ -110,7 +110,7 @@ const locate = Effect.fn('print3d locate')(function* (input: {
   }
   // A native `--help` leaves a `result.json` behind too: it runs in a folder of its own, removed after.
   const native = yield* Effect.scoped(
-    Effect.flatMap(input.fs.makeTempDirectoryScoped({ prefix: 'maocode-orca-help-' }).pipe(Effect.option), folder =>
+    Effect.flatMap(input.fs.makeTempDirectoryScoped({ prefix: 'notrecode-orca-help-' }).pipe(Effect.option), folder =>
       run(input.spawner, { program: 'orca-slicer', args: ['--help'], cwd: folder._tag === 'Some' ? folder.value : undefined }),
     ),
   )
@@ -304,14 +304,14 @@ const sliceIn = Effect.fn('print3d slice')(function* (input: {
   // every process, and the process presets name it in `compatible_printers` (DSH's finding, `setup.ts`).
   machine['from'] = 'system'
   process['from'] = 'User'
-  process['name'] = `maocode · ${String(process['name'] ?? request.process)}`
+  process['name'] = `notrecode · ${String(process['name'] ?? request.process)}`
   process['curr_bed_type'] = request.plate
   for (const [key, value] of Object.entries(request.overrides))
     if (Presets.scopeOf(key) === 'process' && !Presets.isProtected(key)) process[key] = Presets.apply(process[key], value)
   for (const [index, filament] of filaments.entries()) {
     filament.values['from'] = 'User'
     // OrcaSlicer keys loaded filaments by name: two filaments of one preset still need two names.
-    filament.values['name'] = `maocode ${index + 1} · ${String(filament.values['name'] ?? filament.choice.preset)}`
+    filament.values['name'] = `notrecode ${index + 1} · ${String(filament.values['name'] ?? filament.choice.preset)}`
     filament.values['filament_colour'] = [filament.choice.colour.toUpperCase()]
     for (const [key, value] of Object.entries(request.overrides))
       if (Presets.scopeOf(key) === 'filament' && !Presets.isProtected(key)) filament.values[key] = Presets.apply(filament.values[key], value)

@@ -1,5 +1,5 @@
-import { PageCommands } from '@maocode/runtime-contracts/page-commands'
-import type { UiContribution } from '@maocode/runtime-contracts/ui'
+import { PageCommands } from '@notrecode/runtime-contracts/page-commands'
+import type { UiContribution } from '@notrecode/runtime-contracts/ui'
 import { Schema } from 'effect'
 
 /**
@@ -19,7 +19,7 @@ export const printersPanel = {
   params: ['printerId'],
   instanceKey: 'printerId',
   keywords: 'printer 3d print bambu x1c ams camera filament spool',
-  source: { _tag: 'Island', module: 'maocode-plugin-printers/ui/panel', path: 'ui/panel.js', style: 'ui/panel.css' },
+  source: { _tag: 'Island', module: 'notrecode-plugin-printers/ui/panel', path: 'ui/panel.js', style: 'ui/panel.css' },
 } satisfies UiContribution
 
 export const panelPrinterParam = 'printerId'

@@ -1,8 +1,8 @@
-import { definePlugin } from '@maocode/kernel'
+import { definePlugin } from '@notrecode/kernel/plugin'
 import { Effect, Path } from 'effect'
 import { discordLayoutPlugin } from './src/plugin.ts'
 
-/** The discord-layout plugin as maocode loads it: from `plugins.directories` while developing (hot, with closure imports), or installed. */
+/** The discord-layout plugin as notrecode loads it: from `plugins.directories` while developing (hot, with closure imports), or installed. */
 const plugin = discordLayoutPlugin()
 
 export default definePlugin({

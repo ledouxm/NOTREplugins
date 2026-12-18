@@ -51,7 +51,7 @@ describe('the sliced file reader', () => {
       assert.strictEqual(view.plate, 'Textured PEI Plate')
       // The bed the file was sliced for, from its config block: what the Sliced tab draws the paths on.
       assert.deepStrictEqual(view.bed, { min: [0, 0], max: [256, 256], height: 250 })
-      assert.strictEqual(view.process, '0.20mm Standard @BBL X1C', 'the maocode prefix a slice adds to its preset names comes off')
+      assert.strictEqual(view.process, '0.20mm Standard @BBL X1C', 'the notrecode prefix a slice adds to its preset names comes off')
       assert.deepInclude(view.settings, { key: 'layer_height', label: 'Layer height (mm)', value: '0.2' })
       assert.include(view.warnings, 'bed temperature too high than filament')
     }).pipe(Effect.provide(NodeServices.layer)),

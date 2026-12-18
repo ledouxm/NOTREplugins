@@ -1,9 +1,9 @@
 import { Command, Component, UiSchema } from '@effect/ui'
 import { Html } from '@effect/ui/html'
-import { css } from '@maocode/design/css'
-import { IslandEvents, type IslandModule, IslandParams } from '@maocode/web-plugin'
-import { buttonClasses } from '@maocode/web-plugin/button-classes'
-import { KernelClient } from '@maocode/web-plugin/client'
+import { css } from '@notrecode/design/css'
+import { IslandEvents, type IslandModule, IslandParams } from '@notrecode/web-plugin'
+import { buttonClasses } from '@notrecode/web-plugin/button-classes'
+import { KernelClient } from '@notrecode/web-plugin/client'
 import { Effect, Option, Schema } from 'effect'
 import { viewModelCommand } from '../ui-metadata.ts'
 

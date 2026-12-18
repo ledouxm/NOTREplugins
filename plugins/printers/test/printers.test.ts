@@ -2,10 +2,13 @@ import * as NodeServices from '@effect/platform-node/NodeServices'
 import * as NodeSocket from '@effect/platform-node/NodeSocket'
 import { SqliteClient } from '@effect/sql-sqlite-node'
 import { assert, describe, it } from '@effect/vitest'
-import { contribute, definePlugin, type KernelShape, makeKernel } from '@maocode/kernel'
-import { secretsSet } from '@maocode/runtime-contracts/secret-backends'
-import { SecretNotFound, Secrets } from '@maocode/runtime-contracts/secrets'
-import { workspaceReadRoots, workspaceRoot } from '@maocode/tools-core/contracts'
+import { contribute } from '@notrecode/kernel/contribution'
+import { makeKernel } from '@notrecode/kernel/kernel'
+import { type KernelShape } from '@notrecode/kernel/kernel-service'
+import { definePlugin } from '@notrecode/kernel/plugin'
+import { secretsSet } from '@notrecode/runtime-contracts/secret-backends'
+import { SecretNotFound, Secrets } from '@notrecode/runtime-contracts/secrets'
+import { workspaceReadRoots, workspaceRoot } from '@notrecode/tools-core/contracts'
 import { Duration, Effect, FileSystem, Layer, Path, Redacted, Stream } from 'effect'
 import {
   type PrinterStatus,
@@ -38,7 +41,7 @@ const memorySecrets = (values: Map<string, string>) =>
       const alias = ref.replace(/^secret:/u, '')
       const value = values.get(alias)
       return value === undefined
-        ? Effect.fail(new SecretNotFound({ ref, variable: `MAOCODE_SECRET_${alias}`, message: `${ref} is not set`, hint: `mao secrets set ${alias}` }))
+        ? Effect.fail(new SecretNotFound({ ref, variable: `NOTRECODE_SECRET_${alias}`, message: `${ref} is not set`, hint: `notre secrets set ${alias}` }))
         : Effect.succeed(Redacted.make(value))
     },
   })
@@ -73,7 +76,7 @@ interface Setup {
 
 const setup = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
-  const root = yield* fs.makeTempDirectoryScoped({ prefix: 'maocode-printers-' })
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: 'notrecode-printers-' })
   const secrets = new Map<string, string>([['X1C_CODE', code]])
   const printer = yield* fakePrinter({ serial, code, report: x1cReport })
   const ftp = yield* fakeFtp({ code })
@@ -157,7 +160,7 @@ describe('printers', () => {
         })
         yield* until(kernel, added.id, status => status.reportedAt !== null)
         const before = printer.logins.accepted
-        // A second process on the same database, as a `mao` command is: it loads the plugin, and connects to nothing.
+        // A second process on the same database, as a `notre` command is: it loads the plugin, and connects to nothing.
         const second = yield* makeKernel([
           fixtures({ root, secrets }),
           printersPlugin({ link: { mqtt: () => NodeSocket.makeNet({ host: '127.0.0.1', port: printer.port }) }, expose: false }),
@@ -292,7 +295,7 @@ describe('printers', () => {
         assert.lengthOf((yield* kernel.invoke(printersList, {})).printers, 1, 'a preview removes nothing')
         const removed = yield* kernel.invoke(printersRemove, { printerId: first.id, confirm: true })
         assert.isTrue(removed.removed)
-        assert.match(removed.hint, /mao secrets remove X1C_CODE --confirm/u)
+        assert.match(removed.hint, /notre secrets remove X1C_CODE --confirm/u)
         assert.lengthOf((yield* kernel.invoke(printersList, {})).printers, 0)
         const unknown = yield* Effect.flip(kernel.invoke(printersStatus, { printerId: first.id }))
         assert.strictEqual(reasonOf(unknown), 'unknown-printer')

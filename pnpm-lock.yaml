@@ -9,80 +9,80 @@ importers:
   .:
     devDependencies:
       '@effect/platform-node':
-        specifier: link:./.maocode-checkout/node_modules/@effect/platform-node
-        version: link:.maocode-checkout/node_modules/@effect/platform-node
+        specifier: link:./.notrecode-checkout/node_modules/@effect/platform-node
+        version: link:.notrecode-checkout/node_modules/@effect/platform-node
       '@effect/sql-sqlite-node':
-        specifier: link:./.maocode-checkout/node_modules/@effect/sql-sqlite-node
-        version: link:.maocode-checkout/node_modules/@effect/sql-sqlite-node
+        specifier: link:./.notrecode-checkout/node_modules/@effect/sql-sqlite-node
+        version: link:.notrecode-checkout/node_modules/@effect/sql-sqlite-node
       '@effect/ui':
-        specifier: link:./.maocode-checkout/apps/web/node_modules/@effect/ui
-        version: link:.maocode-checkout/apps/web/node_modules/@effect/ui
+        specifier: link:./.notrecode-checkout/apps/web/node_modules/@effect/ui
+        version: link:.notrecode-checkout/apps/web/node_modules/@effect/ui
       '@effect/ui-kit':
-        specifier: link:./.maocode-checkout/apps/web/node_modules/@effect/ui-kit
-        version: link:.maocode-checkout/apps/web/node_modules/@effect/ui-kit
+        specifier: link:./.notrecode-checkout/apps/web/node_modules/@effect/ui-kit
+        version: link:.notrecode-checkout/apps/web/node_modules/@effect/ui-kit
       '@effect/vitest':
-        specifier: link:./.maocode-checkout/node_modules/@effect/vitest
-        version: link:.maocode-checkout/node_modules/@effect/vitest
-      '@maocode/design':
-        specifier: link:./.maocode-checkout/packages/design
-        version: link:.maocode-checkout/packages/design
-      '@maocode/docklayout':
-        specifier: link:./.maocode-checkout/packages/docklayout
-        version: link:.maocode-checkout/packages/docklayout
-      '@maocode/kernel':
-        specifier: link:./.maocode-checkout/packages/kernel
-        version: link:.maocode-checkout/packages/kernel
-      '@maocode/mcp':
-        specifier: link:./.maocode-checkout/plugins/mcp
-        version: link:.maocode-checkout/plugins/mcp
-      '@maocode/runtime':
-        specifier: link:./.maocode-checkout/packages/runtime
-        version: link:.maocode-checkout/packages/runtime
-      '@maocode/runtime-contracts':
-        specifier: link:./.maocode-checkout/packages/runtime-contracts
-        version: link:.maocode-checkout/packages/runtime-contracts
-      '@maocode/storage':
-        specifier: link:./.maocode-checkout/packages/storage
-        version: link:.maocode-checkout/packages/storage
-      '@maocode/storage-sqlite':
-        specifier: link:./.maocode-checkout/plugins/storage-sqlite
-        version: link:.maocode-checkout/plugins/storage-sqlite
-      '@maocode/threads':
-        specifier: link:./.maocode-checkout/plugins/threads
-        version: link:.maocode-checkout/plugins/threads
-      '@maocode/tools-core':
-        specifier: link:./.maocode-checkout/plugins/tools-core
-        version: link:.maocode-checkout/plugins/tools-core
-      '@maocode/transport':
-        specifier: link:./.maocode-checkout/packages/transport
-        version: link:.maocode-checkout/packages/transport
-      '@maocode/web':
-        specifier: link:./.maocode-checkout/apps/web
-        version: link:.maocode-checkout/apps/web
-      '@maocode/web-plugin':
-        specifier: link:./.maocode-checkout/packages/web-plugin
-        version: link:.maocode-checkout/packages/web-plugin
+        specifier: link:./.notrecode-checkout/node_modules/@effect/vitest
+        version: link:.notrecode-checkout/node_modules/@effect/vitest
+      '@notrecode/design':
+        specifier: link:./.notrecode-checkout/packages/design
+        version: link:.notrecode-checkout/packages/design
+      '@notrecode/docklayout':
+        specifier: link:./.notrecode-checkout/plugins/docklayout
+        version: link:.notrecode-checkout/plugins/docklayout
+      '@notrecode/kernel':
+        specifier: link:./.notrecode-checkout/packages/kernel
+        version: link:.notrecode-checkout/packages/kernel
+      '@notrecode/mcp':
+        specifier: link:./.notrecode-checkout/plugins/mcp
+        version: link:.notrecode-checkout/plugins/mcp
+      '@notrecode/runtime':
+        specifier: link:./.notrecode-checkout/packages/runtime
+        version: link:.notrecode-checkout/packages/runtime
+      '@notrecode/runtime-contracts':
+        specifier: link:./.notrecode-checkout/packages/runtime-contracts
+        version: link:.notrecode-checkout/packages/runtime-contracts
+      '@notrecode/storage':
+        specifier: link:./.notrecode-checkout/packages/storage
+        version: link:.notrecode-checkout/packages/storage
+      '@notrecode/storage-sqlite':
+        specifier: link:./.notrecode-checkout/plugins/storage-sqlite
+        version: link:.notrecode-checkout/plugins/storage-sqlite
+      '@notrecode/threads':
+        specifier: link:./.notrecode-checkout/plugins/threads
+        version: link:.notrecode-checkout/plugins/threads
+      '@notrecode/tools-core':
+        specifier: link:./.notrecode-checkout/plugins/tools-core
+        version: link:.notrecode-checkout/plugins/tools-core
+      '@notrecode/transport':
+        specifier: link:./.notrecode-checkout/packages/transport
+        version: link:.notrecode-checkout/packages/transport
+      '@notrecode/web':
+        specifier: link:./.notrecode-checkout/apps/web
+        version: link:.notrecode-checkout/apps/web
+      '@notrecode/web-plugin':
+        specifier: link:./.notrecode-checkout/packages/web-plugin
+        version: link:.notrecode-checkout/packages/web-plugin
       '@types/node':
-        specifier: link:./.maocode-checkout/node_modules/@types/node
-        version: link:.maocode-checkout/node_modules/@types/node
+        specifier: link:./.notrecode-checkout/node_modules/@types/node
+        version: link:.notrecode-checkout/node_modules/@types/node
       effect:
-        specifier: link:./.maocode-checkout/node_modules/effect
-        version: link:.maocode-checkout/node_modules/effect
+        specifier: link:./.notrecode-checkout/node_modules/effect
+        version: link:.notrecode-checkout/node_modules/effect
       happy-dom:
-        specifier: link:./.maocode-checkout/apps/web/node_modules/happy-dom
-        version: link:.maocode-checkout/apps/web/node_modules/happy-dom
+        specifier: link:./.notrecode-checkout/apps/web/node_modules/happy-dom
+        version: link:.notrecode-checkout/apps/web/node_modules/happy-dom
       typescript:
-        specifier: link:./.maocode-checkout/node_modules/typescript
-        version: link:.maocode-checkout/node_modules/typescript
+        specifier: link:./.notrecode-checkout/node_modules/typescript
+        version: link:.notrecode-checkout/node_modules/typescript
       vitest:
-        specifier: link:./.maocode-checkout/node_modules/vitest
-        version: link:.maocode-checkout/node_modules/vitest
+        specifier: link:./.notrecode-checkout/node_modules/vitest
+        version: link:.notrecode-checkout/node_modules/vitest
 
   plugins/discord-layout: {}
 
   plugins/print3d:
     dependencies:
-      maocode-plugin-printers:
+      notrecode-plugin-printers:
         specifier: workspace:*
         version: link:../printers
       three:

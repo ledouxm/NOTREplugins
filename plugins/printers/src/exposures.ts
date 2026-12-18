@@ -1,9 +1,9 @@
-import type { Exposure } from '@maocode/mcp/contracts'
+import type { Exposure } from '@notrecode/runtime-contracts/exposure'
 
 const printerId = { printerId: { list: 'printers.list', rows: 'printers' } } as const
 
 /**
- * Every printers operation on every channel (agent tool, MCP tool, `mao printers …`, palette action), from these
+ * Every printers operation on every channel (agent tool, MCP tool, `notre printers …`, palette action), from these
  * entries. The camera stream and the watch are not tools: a byte stream is for the HTTP route and the panel only.
  */
 export const exposures: ReadonlyArray<Exposure> = [
@@ -22,7 +22,7 @@ export const exposures: ReadonlyArray<Exposure> = [
         { label: 'address', value: '{host}' },
         { label: 'connection', value: '{connection}' },
       ],
-      empty: 'No printer yet. Add one: mao printers add --name "X1C" --model X1C --host 192.168.1.50 --serial … --access-code …',
+      empty: 'No printer yet. Add one: notre printers add --name "X1C" --model X1C --host 192.168.1.50 --serial … --access-code …',
     },
   },
   {
@@ -73,7 +73,7 @@ export const exposures: ReadonlyArray<Exposure> = [
     operation: 'printers.add',
     title: 'Add a 3D printer',
     cli: { path: ['printers', 'add'], capabilities: [] },
-    render: { _tag: 'Text', lines: ['Added {name} ({model}) at {host} as {id}', { status: 'see it live: mao printers status {id}' }] },
+    render: { _tag: 'Text', lines: ['Added {name} ({model}) at {host} as {id}', { status: 'see it live: notre printers status {id}' }] },
   },
   {
     _tag: 'Tool',

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { Story } from '@effect/ui/testing'
 import { assert, describe, it } from '@effect/vitest'
-import { ListUrl } from '@maocode/threads/list-url'
-import { IslandEvents } from '@maocode/web-plugin'
+import { ListUrl } from '@notrecode/threads/list-url'
+import { IslandEvents } from '@notrecode/web-plugin'
 import { Effect } from 'effect'
 import { ChannelMessage, ConfigureChannel, CountChannel } from '../src/ui/channel.ts'
 import { ArchivedRowNoDeps } from '../src/ui/archived-row.ts'
@@ -14,8 +14,8 @@ import { archivedRow, channelHead, discordLayoutEntries } from '../src/ui-metada
  * (`threads.list-head`) and the Archived row under it (`threads.list-foot`), both from this plugin, both off with it.
  */
 
-const maocode = '/h/dev/maocode'
-const counts = { all: 5, archived: 2, pinned: 0, done: 1, unread: 3, answered: 0, working: 1, attention: 0 }
+const notrecode = '/h/dev/notrecode'
+const counts = { all: 5, archived: 2, pinned: 0, done: 1, unread: 3, answered: 0, working: 1, attention: 0, sections: { 'needs-you': 0, pinned: 0, active: 1, failed: 0, idle: 3, done: 1 } }
 
 describe('the Discord layout', () => {
   it('fills the rail, the head and the foot the shell and the list leave for it, from its prebuilt islands', () => {
@@ -44,9 +44,9 @@ describe('the Discord layout', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ChannelHeadNoDeps, {})
       // The list's tab reads the project's name: the Threads panel is the project's own (owner 2026-12-11).
-      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: maocode }))
-        .emitted(IslandEvents.TitleChanged({ title: 'maocode' }))
-        .expectExact(CountChannel.make({ project: maocode }))
+      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: notrecode }))
+        .emitted(IslandEvents.TitleChanged({ title: 'notrecode' }))
+        .expectExact(CountChannel.make({ project: notrecode }))
       s.resolve(CountChannel, ChannelMessage.Counted({ counts }))
       assert.deepStrictEqual(s.model.counts, counts)
       s.send(ChannelMessage.Chose({ filter: 'unread' }))
@@ -62,21 +62,21 @@ describe('the Discord layout', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ChannelHeadNoDeps, {})
       // The list's tab reads the project's name: the Threads panel is the project's own (owner 2026-12-11).
-      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: maocode }))
-        .emitted(IslandEvents.TitleChanged({ title: 'maocode' }))
-        .expectExact(CountChannel.make({ project: maocode }))
+      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: notrecode }))
+        .emitted(IslandEvents.TitleChanged({ title: 'notrecode' }))
+        .expectExact(CountChannel.make({ project: notrecode }))
       s.resolve(CountChannel, ChannelMessage.Counted({ counts }))
-      ListUrl.pick({ project: maocode })
+      ListUrl.pick({ project: notrecode })
       s.send(ChannelMessage.Cleared())
       assert.strictEqual(ListUrl.read().project, '')
-      s.send(ChannelMessage.StartedThread()).emitted(IslandEvents.RunCommand({ command: 'thread.new', input: { project: maocode } }))
+      s.send(ChannelMessage.StartedThread()).emitted(IslandEvents.RunCommand({ command: 'thread.new', input: { project: notrecode } }))
     }),
   )
 
   it.effect('the Archived row opens the archived threads and leads back from them', () =>
     Effect.gen(function* () {
       const s = yield* Story.make(ArchivedRowNoDeps, {})
-      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: maocode })).expectExact(CountChannel.make({ project: maocode }))
+      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: notrecode })).expectExact(CountChannel.make({ project: notrecode }))
       s.resolve(CountChannel, ChannelMessage.Counted({ counts }))
       s.send(ChannelMessage.Chose({ filter: 'archived' }))
       assert.strictEqual(ListUrl.read().filter, 'archived')

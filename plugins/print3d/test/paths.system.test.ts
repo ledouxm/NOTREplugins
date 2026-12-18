@@ -1,8 +1,11 @@
 import * as NodeServices from '@effect/platform-node/NodeServices'
 import { assert, describe, it } from '@effect/vitest'
-import { contribute, CurrentInvocation, definePlugin, type Invocation, makeKernel, withInvocation } from '@maocode/kernel'
-import { SqlitePlatform } from '@maocode/storage-sqlite'
-import { workspaceReadRoots, workspaceRoot } from '@maocode/tools-core/contracts'
+import { contribute } from '@notrecode/kernel/contribution'
+import { CurrentInvocation, type Invocation, withInvocation } from '@notrecode/kernel/invocation'
+import { makeKernel } from '@notrecode/kernel/kernel'
+import { definePlugin } from '@notrecode/kernel/plugin'
+import { SqlitePlatform } from '@notrecode/storage-sqlite'
+import { workspaceReadRoots, workspaceRoot } from '@notrecode/tools-core/contracts'
 import { Effect, FileSystem, Path } from 'effect'
 import { print3dModels, print3dSlice, print3dSliceView } from '../src/contracts.ts'
 import { print3dPlugin } from '../src/index.ts'
@@ -25,9 +28,9 @@ describe.skipIf(globalThis.process.platform === 'win32')('a model outside the th
       const fs = yield* FileSystem.FileSystem
       const path = yield* Path.Path
       const fixtures = yield* path.fromFileUrl(new URL('fixtures/', import.meta.url))
-      const installation = yield* fs.makeTempDirectoryScoped({ prefix: 'maocode-print3d-install-' })
-      const project = yield* fs.makeTempDirectoryScoped({ prefix: 'maocode-print3d-project-' })
-      const elsewhere = yield* fs.makeTempDirectoryScoped({ prefix: 'maocode-print3d-elsewhere-' })
+      const installation = yield* fs.makeTempDirectoryScoped({ prefix: 'notrecode-print3d-install-' })
+      const project = yield* fs.makeTempDirectoryScoped({ prefix: 'notrecode-print3d-project-' })
+      const elsewhere = yield* fs.makeTempDirectoryScoped({ prefix: 'notrecode-print3d-elsewhere-' })
       yield* fs.copyFile(path.join(fixtures, 'step-block.stl'), path.join(project, 'in-project.stl'))
       yield* fs.copyFile(path.join(fixtures, 'step-block.stl'), path.join(elsewhere, 'plateau.stl'))
       yield* fs.copyFile(path.join(fixtures, 'two-colour.gcode.3mf'), path.join(project, 'two-colour.gcode.3mf'))

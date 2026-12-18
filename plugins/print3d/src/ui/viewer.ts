@@ -1,16 +1,16 @@
 import { Command, Component, Mount, UiSchema } from '@effect/ui'
 import { Html } from '@effect/ui/html'
 import { Dialog } from '@effect/ui-kit'
-import { css } from '@maocode/design/css'
-import { AmsTray, printersList, printersStatus } from 'maocode-plugin-printers/contracts'
-import { IslandEvents, type IslandModule, IslandInstance, IslandParams } from '@maocode/web-plugin'
-import { buttonClasses } from '@maocode/web-plugin/button-classes'
-import { KernelClient } from '@maocode/web-plugin/client'
-import { closeButton, dialogClasses } from '@maocode/web-plugin/dialog-chrome'
-import { describeError } from '@maocode/web-plugin/errors'
-import { PanelParts } from '@maocode/web-plugin/panel'
-import { SelectField } from '@maocode/web-plugin/select-field'
-import { switchControl } from '@maocode/web-plugin/switch'
+import { css } from '@notrecode/design/css'
+import { AmsTray, printersList, printersStatus } from 'notrecode-plugin-printers/contracts'
+import { IslandEvents, type IslandModule, IslandInstance, IslandParams } from '@notrecode/web-plugin'
+import { buttonClasses } from '@notrecode/web-plugin/button-classes'
+import { KernelClient } from '@notrecode/web-plugin/client'
+import { closeButton, dialogClasses } from '@notrecode/web-plugin/dialog-chrome'
+import { describeError } from '@notrecode/web-plugin/errors'
+import { PanelParts } from '@notrecode/web-plugin/panel'
+import { SelectField } from '@notrecode/web-plugin/select-field'
+import { switchControl } from '@notrecode/web-plugin/switch'
 import { Duration, Effect, Option, Schema, Stream } from 'effect'
 import {
   type Bed,
@@ -842,7 +842,7 @@ const filamentRows = Def.fragment((h, model: Model) => {
       model.traysState === 'absent'
         ? h.span.class(styles.muted).children('Turn on the printers plugin to take colours from your AMS.')
         : model.traysState === 'none'
-          ? h.span.class(styles.muted).children('Add a printer (mao help printers) to take colours from its AMS.')
+          ? h.span.class(styles.muted).children('Add a printer (notre help printers) to take colours from its AMS.')
           : null,
     )
 })

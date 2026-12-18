@@ -1,7 +1,7 @@
 # discord-layout
 
-Discord's layout over maocode's own, after DSH's Discord shell (owner 2026-12-07). Off by default:
-`mao plugins enable discord-layout` turns it on, `mao plugins disable discord-layout` gives maocode's layout back.
+Discord's layout over notrecode's own, after DSH's Discord shell (owner 2026-12-07). Off by default:
+`notre plugins enable discord-layout` turns it on, `notre plugins disable discord-layout` gives notrecode's layout back.
 
 1. **Projects as servers.** Under the left rail's tools and its +, after a hairline (`shell.rail-projects`): Home, one
    tile per project in name order with its initials, Discord's edge pill while a turn runs there (tall when chosen), a
@@ -20,7 +20,7 @@ Discord's layout over maocode's own, after DSH's Discord shell (owner 2026-12-07
 
 It adds no operation and reads only `projects.list` and `threads.counts`, again when a thread changes or a turn starts
 or ends, never on a timer, and the pins through `projectDashboard.get`, `.destinations`, `.addLink` and `.removeLink`,
-called by id. The last pick lives in the browser's storage (`maocode.discord-layout.project`). Every pick writes the list's own address (`p.threads.project`, `p.threads.filter`), so a link,
+called by id. The last pick lives in the browser's storage (`notrecode.discord-layout.project`). Every pick writes the list's own address (`p.threads.project`, `p.threads.filter`), so a link,
 a reload and Back land on the same view.
 
 | Desktop: Home                                                  | Desktop: a project                                                |

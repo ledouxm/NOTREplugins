@@ -1,7 +1,7 @@
-import { css } from '@maocode/design/css'
-import { type IslandModule, IslandEvents } from '@maocode/web-plugin'
-import { classes } from '@maocode/web-plugin/design'
-import { iconMasks } from '@maocode/web-plugin/icons'
+import { css } from '@notrecode/design/css'
+import { type IslandModule, IslandEvents } from '@notrecode/web-plugin'
+import { classes } from '@notrecode/web-plugin/design'
+import { iconMasks } from '@notrecode/web-plugin/icons'
 import { ChannelMessage, isChannelProject, makeChannelView } from './channel.ts'
 
 /**

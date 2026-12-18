@@ -1,5 +1,5 @@
 {
-  "name": "maocode-plugin-discord-layout",
+  "name": "notrecode-plugin-discord-layout",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -9,9 +9,8 @@
     ".": "./discord-layout.plugin.ts"
   },
   "peerDependencies": {
-    "@maocode/docklayout": "*",
-    "@maocode/kernel": "*",
-    "@maocode/runtime-contracts": "*",
+    "@notrecode/kernel": "*",
+    "@notrecode/runtime-contracts": "*",
     "effect": "*"
   },
   "islands": [

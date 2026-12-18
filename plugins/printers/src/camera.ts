@@ -26,7 +26,7 @@ export const cameraDefaults: CameraSettings = { fps: 15, bitrate: 1500, width: 1
 export type CameraSource = { readonly _tag: 'Rtsps'; readonly host: string; readonly accessCode: Redacted.Redacted<string> } | { readonly _tag: 'TestPattern' }
 
 /** The `multipart/x-mixed-replace` boundary the MJPEG output uses, as `cameraContentType.mjpeg` names it. */
-const boundary = 'maocodeframe'
+const boundary = 'notrecodeframe'
 
 const inputArgs = (source: CameraSource): ReadonlyArray<string> =>
   source._tag === 'TestPattern'
@@ -85,7 +85,7 @@ const refusalOf = (stderr: string, code: number | undefined) => {
     return new PrinterRefused({
       reason: 'offline',
       message: 'the printer refused the camera login',
-      hint: 'Check the access code: `mao printers update <id> --access-code …`.',
+      hint: 'Check the access code: `notre printers update <id> --access-code …`.',
     })
   if (/Connection refused|No route|timed out|Connection timed out|Immediate exit requested/iu.test(stderr))
     return new PrinterRefused({

@@ -19,7 +19,7 @@ dialog reaches the plugin only through those operations ([plans/33](../../plans/
 | `printers.camera`       | query        | A 60 s link on the web app's origin: `/plugins/printers/camera/<id>?token=…`.                                   |
 | `printers.cameraStream` | stream       | What the declared HTTP stream (`contributeHttpStream`) redeems a link into; not a tool. |
 
-Every exposed one is a `mao printers …` command, an agent tool, an MCP tool and a palette action
+Every exposed one is a `notre printers …` command, an agent tool, an MCP tool and a palette action
 ([src/exposures.ts](src/exposures.ts)).
 
 ## How it works
@@ -54,7 +54,7 @@ Every exposed one is a `mao printers …` command, an agent tool, an MCP tool an
 Ported from DSH `@dshfiles/orca-slicer` (MIT, `~/dev/dshfiles`, read 2026-12-07): `src/mqtt.ts` (packet layout),
 `src/bambu-report.ts` (merge rule, slot names, mapping numbers), `src/printers.ts` (session lifecycle, `project_file`,
 control acknowledgements), `src/print-plan.ts` (checks, remote name), `src/ftps.ts` (curl flags, exit-code hints),
-`src/camera.ts` (RTSPS address). Reimplemented on Effect and the maocode contracts; no file copied. Deltas: a stream
+`src/camera.ts` (RTSPS address). Reimplemented on Effect and the notrecode contracts; no file copied. Deltas: a stream
 camera instead of stills, a per-printer plan the caller previews instead of a recorded-slice lookup, the access code
 as a `secret:` reference instead of a host credential slot, and Effect scopes owning every socket and process.
 

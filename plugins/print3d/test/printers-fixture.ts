@@ -1,5 +1,7 @@
-import { contribute, definePlugin, whenLoaded } from '@maocode/kernel'
-import { exposeTools } from '@maocode/mcp/contracts'
+import { contribute } from '@notrecode/kernel/contribution'
+import { definePlugin } from '@notrecode/kernel/plugin'
+import { whenLoaded } from '@notrecode/kernel/when-loaded'
+import { exposeTools } from '@notrecode/runtime-contracts/exposure'
 import {
   type AmsTray,
   type PrintCheck,
@@ -9,7 +11,7 @@ import {
   printersList,
   printersPrint,
   printersStatus,
-} from 'maocode-plugin-printers/contracts'
+} from 'notrecode-plugin-printers/contracts'
 import { Effect } from 'effect'
 
 /**
@@ -96,7 +98,7 @@ export const testPrintersPlugin = (options: { readonly fileMaterials?: ReadonlyA
                 new PrinterRefused({
                   reason: 'unknown-printer',
                   message: `no printer ${input.printerId}`,
-                  hint: '`mao printers list` names the printers this installation knows.',
+                  hint: '`notre printers list` names the printers this installation knows.',
                 }),
               ),
       }),
@@ -109,7 +111,7 @@ export const testPrintersPlugin = (options: { readonly fileMaterials?: ReadonlyA
               return yield* new PrinterRefused({
                 reason: 'unknown-printer',
                 message: `no printer ${input.printerId}`,
-                hint: '`mao printers list` names the printers this installation knows.',
+                hint: '`notre printers list` names the printers this installation knows.',
               })
             const materials = options.fileMaterials ?? ['PLA', 'PLA']
             const trays = fixtureStatus.ams.flatMap(unit => unit.trays)

@@ -16,7 +16,7 @@ public contract is [src/contracts.ts](src/contracts.ts); the decisions and progr
 | `print3d.slice`     | mutation | Runs OrcaSlicer on a model and writes `<name>.gcode.3mf` beside it; never uploads or prints.             |
 | `print3d.sliceView` | query    | A sliced file read back: toolpaths by feature and layer, filaments with grams, time, settings, warnings. |
 
-Every one is a `mao print3d …` command, an agent tool, an MCP tool and a palette action.
+Every one is a `notre print3d …` command, an agent tool, an MCP tool and a palette action.
 
 ## How it works
 

@@ -1,32 +1,32 @@
 .\31 id3anh{font:inherit}
 .\31 nnrwhi{border-radius:0}
-.\31 vpz4x0{border-radius:var(--mao-radius-full)}
+.\31 vpz4x0{border-radius:var(--notre-radius-full)}
 .qgkpy1{border-width:0}
 .\34 2wgnl{flex:1}
 .npwczx{flex:none}
-.\31 4h1xzg{gap:var(--mao-space-1)}
-.hr4zn0{padding-inline:var(--mao-space-0-75)}
-.qae29k{padding-inline:var(--mao-space-1-25)}
+.\31 4h1xzg{gap:var(--notre-space-1)}
+.hr4zn0{padding-inline:var(--notre-space-0-75)}
+.qae29k{padding-inline:var(--notre-space-1-25)}
 .oqqhm5{align-items:center}
-.ncalv2{background-color:var(--mao-color-bg-hover)}
+.ncalv2{background-color:var(--notre-color-bg-hover)}
 .wlzyqy{background-color:transparent}
-.\33 klcsd{color:var(--mao-color-fg-muted)}
+.\33 klcsd{color:var(--notre-color-fg-muted)}
 .\31 yw2n8t{cursor:pointer}
 .\31 f29p40{display:flex}
-.\31 rwe08k{font-size:var(--mao-text-sm)}
+.\31 rwe08k{font-size:var(--notre-text-sm)}
 .\31 6hze69{font-variant-numeric:tabular-nums}
 .ko94qg{text-align:center}
 .\31 15xcrm{text-align:left}
-.\31 bi7afc:is(:focus-visible, [data-focus-visible]){outline-color:var(--mao-color-focus)}
+.\31 bi7afc:is(:focus-visible, [data-focus-visible]){outline-color:var(--notre-color-focus)}
 .\38 anch1:is(:focus-visible, [data-focus-visible]){outline-style:solid}
 .fv1rol:is(:focus-visible, [data-focus-visible]){outline-width:2px}
-@media (hover: hover){.\31 4yipa9:is(:hover, [data-hover]){background-color:var(--mao-color-bg-hover)}}
-@media (hover: hover){.i2viqb:is(:hover, [data-hover]){color:var(--mao-color-fg)}}
-.xsa5ub{border-top-color:var(--mao-color-border)}
+@media (hover: hover){.\31 4yipa9:is(:hover, [data-hover]){background-color:var(--notre-color-bg-hover)}}
+@media (hover: hover){.i2viqb:is(:hover, [data-hover]){color:var(--notre-color-fg)}}
+.xsa5ub{border-top-color:var(--notre-color-border)}
 .\31 au4j2w{border-top-style:solid}
 .\31 tuf39g{border-top-width:1px}
 .\37 aekkv{height:14px}
-.\31 rtu6ph{margin-top:var(--mao-space-1)}
+.\31 rtu6ph{margin-top:var(--notre-space-1)}
 .t6844m{min-height:32px}
 .kq6p91{min-width:0}
 .qr5fyb{min-width:18px}

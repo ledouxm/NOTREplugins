@@ -1,7 +1,7 @@
-import type { Exposure } from '@maocode/mcp/contracts'
+import type { Exposure } from '@notrecode/runtime-contracts/exposure'
 
 /**
- * Every dashboard operation on every channel (agent tool, MCP tool, `mao dashboard …`, palette action), from these
+ * Every dashboard operation on every channel (agent tool, MCP tool, `notre dashboard …`, palette action), from these
  * entries: an agent asked to customize a dashboard pins and unpins links through the same calls the web's + does.
  */
 export const exposures: ReadonlyArray<Exposure> = [
@@ -18,7 +18,7 @@ export const exposures: ReadonlyArray<Exposure> = [
         { label: 'title', value: '{title}' },
         { label: 'opens', value: '{command} {input.kind|default:}' },
       ],
-      empty: 'No quick link yet. Pin one: mao dashboard pin --project <folder> --kind printers.panel (mao dashboard destinations lists the views)',
+      empty: 'No quick link yet. Pin one: notre dashboard pin --project <folder> --kind printers.panel (notre dashboard destinations lists the views)',
     },
   },
   {
@@ -34,7 +34,7 @@ export const exposures: ReadonlyArray<Exposure> = [
         { label: 'title', value: '{title}' },
         { label: 'what', value: '{description}' },
       ],
-      empty: 'No enabled plugin declares a view that opens on its own: turn one on with mao plugins enable <id>.',
+      empty: 'No enabled plugin declares a view that opens on its own: turn one on with notre plugins enable <id>.',
     },
   },
   {
@@ -42,7 +42,7 @@ export const exposures: ReadonlyArray<Exposure> = [
     operation: 'projectDashboard.addLink',
     title: 'Pin a quick link to a project dashboard',
     cli: { path: ['dashboard', 'pin'], capabilities: [] },
-    render: { _tag: 'Text', lines: ['Pinned {title} ({id})', { status: 'see it: mao dashboard show' }] },
+    render: { _tag: 'Text', lines: ['Pinned {title} ({id})', { status: 'see it: notre dashboard show' }] },
   },
   {
     _tag: 'Tool',
@@ -56,6 +56,6 @@ export const exposures: ReadonlyArray<Exposure> = [
     operation: 'projectDashboard.customize',
     title: 'Start a thread that customizes a project dashboard',
     cli: { path: ['dashboard', 'customize'], positional: ['request'], capabilities: [] },
-    render: { _tag: 'Text', lines: ['Started {title} ({threadId})', { status: 'follow it: mao threads show {threadId}' }] },
+    render: { _tag: 'Text', lines: ['Started {title} ({threadId})', { status: 'follow it: notre threads show {threadId}' }] },
   },
 ]

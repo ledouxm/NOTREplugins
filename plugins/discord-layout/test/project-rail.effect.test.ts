@@ -1,9 +1,9 @@
 import { Story } from '@effect/ui/testing'
-import { IslandEvents } from '@maocode/web-plugin'
+import { IslandEvents } from '@notrecode/web-plugin'
 import { assert, describe, it } from '@effect/vitest'
 import { Effect } from 'effect'
 import { Configure, LoadProjects, MoveProject, movedProjects, openingProject, tileMarks, ProjectRailMessage, ProjectRailNoDeps } from '../src/ui/project-rail.ts'
-import { ThreadRow } from '@maocode/threads/thread-list-helpers'
+import { ThreadRow } from '@notrecode/threads/thread-list-helpers'
 import { projectRail } from '../src/ui-metadata.ts'
 
 /**
@@ -11,7 +11,7 @@ import { projectRail } from '../src/ui-metadata.ts'
  * The scratch-instance captures in `apps/web/artifacts/project-rail-*.png` show it drawn.
  */
 
-const maocode = { path: '/h/dev/maocode', name: 'maocode', position: null }
+const notrecode = { path: '/h/dev/notrecode', name: 'notrecode', position: null }
 const petitPort = { path: '/h/dev/petit-port', name: 'petit-port', position: null }
 const rangement = { path: '/h/dev/rangement', name: 'rangement', position: null }
 
@@ -29,10 +29,10 @@ describe('the project rail', () => {
   })
 
   it('opens on the project picked last on this device while it is known, else the first; Home when Home was picked last', () => {
-    const projects = [maocode, petitPort]
-    assert.strictEqual(openingProject(null, projects), maocode.path, 'nothing picked yet: the first project')
+    const projects = [notrecode, petitPort]
+    assert.strictEqual(openingProject(null, projects), notrecode.path, 'nothing picked yet: the first project')
     assert.strictEqual(openingProject(petitPort.path, projects), petitPort.path)
-    assert.strictEqual(openingProject(rangement.path, projects), maocode.path, 'a project since removed: the first')
+    assert.strictEqual(openingProject(rangement.path, projects), notrecode.path, 'a project since removed: the first')
     assert.strictEqual(openingProject('', projects), '', 'Home picked last stays Home')
     assert.strictEqual(openingProject(null, []), '', 'no project: Home')
   })
@@ -45,18 +45,18 @@ describe('the project rail', () => {
       s.resolve(
         LoadProjects,
         ProjectRailMessage.Loaded({
-          projects: [maocode, petitPort],
-          marks: { [maocode.path]: { working: 1, answered: 2 }, [petitPort.path]: { working: 0, answered: 0 } },
+          projects: [notrecode, petitPort],
+          marks: { [notrecode.path]: { working: 1, answered: 2 }, [petitPort.path]: { working: 0, answered: 0 } },
         }),
       )
       assert.isTrue(s.model.loaded)
-      assert.deepStrictEqual(s.model.marks[maocode.path], { working: 1, answered: 2 })
+      assert.deepStrictEqual(s.model.marks[notrecode.path], { working: 1, answered: 2 })
       // A page whose address names no project opens on one (owner 2026-12-11): the first, nothing picked on this device yet.
-      assert.strictEqual(s.model.current, maocode.path, "the first project's panel, not every thread")
+      assert.strictEqual(s.model.current, notrecode.path, "the first project's panel, not every thread")
       // A thread changed or a turn moved: the marks are read again.
       s.send(ProjectRailMessage.Changed())
         .expectExact(LoadProjects.make())
-        .resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [maocode, petitPort], marks: {} }))
+        .resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort], marks: {} }))
     }),
   )
 
@@ -64,9 +64,9 @@ describe('the project rail', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: true }))
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [maocode, petitPort], marks: {} }))
-      s.send(ProjectRailMessage.Picked({ project: maocode.path })).emitted(IslandEvents.OpenPanel({ kind: 'threads', params: {} }))
-      assert.strictEqual(s.model.current, maocode.path)
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort], marks: {} }))
+      s.send(ProjectRailMessage.Picked({ project: notrecode.path })).emitted(IslandEvents.OpenPanel({ kind: 'threads', params: {} }))
+      assert.strictEqual(s.model.current, notrecode.path)
       s.send(ProjectRailMessage.Picked({ project: '' })).emitted(IslandEvents.OpenPanel({ kind: 'threads', params: {} }))
       assert.strictEqual(s.model.current, '')
     }),
@@ -76,12 +76,12 @@ describe('the project rail', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: true }))
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [maocode], marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode], marks: {} }))
       s.send(ProjectRailMessage.Added({ path: petitPort.path }))
         .expectExact(LoadProjects.make())
         .emitted(IslandEvents.OpenPanel({ kind: 'threads', params: {} }))
       assert.strictEqual(s.model.current, petitPort.path)
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [maocode, petitPort], marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort], marks: {} }))
       assert.strictEqual(s.model.projects.length, 2)
     }),
   )
@@ -90,7 +90,7 @@ describe('the project rail', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: false }))
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [maocode, petitPort], marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort], marks: {} }))
       s.send(ProjectRailMessage.Followed({ project: petitPort.path }))
       assert.strictEqual(s.model.current, petitPort.path)
       s.send(ProjectRailMessage.Followed({ project: 'none' }))
@@ -102,7 +102,7 @@ describe('the project rail', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: true }))
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [maocode, petitPort, rangement], marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort, rangement], marks: {} }))
       const order = () => s.model.projects.map(project => project.name)
       // The server wrote it: the rail reads the order again.
       const written = () => {
@@ -110,24 +110,24 @@ describe('the project rail', () => {
         s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: s.model.projects, marks: {} }))
       }
 
-      s.send(ProjectRailMessage.Hovered({ onto: maocode.path, half: 'before' }))
-      assert.deepStrictEqual(s.model.over, { onto: maocode.path, half: 'before' }, 'the insertion line')
-      s.send(ProjectRailMessage.Dropped({ path: rangement.path, onto: maocode.path, half: 'before' })).expectExact(
-        MoveProject.make({ path: rangement.path, before: maocode.path }),
+      s.send(ProjectRailMessage.Hovered({ onto: notrecode.path, half: 'before' }))
+      assert.deepStrictEqual(s.model.over, { onto: notrecode.path, half: 'before' }, 'the insertion line')
+      s.send(ProjectRailMessage.Dropped({ path: rangement.path, onto: notrecode.path, half: 'before' })).expectExact(
+        MoveProject.make({ path: rangement.path, before: notrecode.path }),
       )
-      assert.deepStrictEqual(order(), ['rangement', 'maocode', 'petit-port'])
+      assert.deepStrictEqual(order(), ['rangement', 'notrecode', 'petit-port'])
       assert.isNull(s.model.over)
       written()
 
       s.send(ProjectRailMessage.Dropped({ path: rangement.path, onto: petitPort.path, half: 'after' })).expectExact(
         MoveProject.make({ path: rangement.path, before: null }),
       )
-      assert.deepStrictEqual(order(), ['maocode', 'petit-port', 'rangement'], 'after the last one: last')
+      assert.deepStrictEqual(order(), ['notrecode', 'petit-port', 'rangement'], 'after the last one: last')
       written()
 
       // Dropped where it already is: nothing is written.
-      s.send(ProjectRailMessage.Dropped({ path: maocode.path, onto: petitPort.path, half: 'before' }))
-      assert.deepStrictEqual(order(), ['maocode', 'petit-port', 'rangement'])
+      s.send(ProjectRailMessage.Dropped({ path: notrecode.path, onto: petitPort.path, half: 'before' }))
+      assert.deepStrictEqual(order(), ['notrecode', 'petit-port', 'rangement'])
     }),
   )
 
@@ -135,36 +135,36 @@ describe('the project rail', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: true }))
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [maocode, petitPort, rangement], marks: {} }))
-      s.send(ProjectRailMessage.Nudged({ path: maocode.path, step: 1 })).expectExact(MoveProject.make({ path: maocode.path, before: rangement.path }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort, rangement], marks: {} }))
+      s.send(ProjectRailMessage.Nudged({ path: notrecode.path, step: 1 })).expectExact(MoveProject.make({ path: notrecode.path, before: rangement.path }))
       assert.deepStrictEqual(
         s.model.projects.map(project => project.name),
-        ['petit-port', 'maocode', 'rangement'],
+        ['petit-port', 'notrecode', 'rangement'],
       )
       s.resolve(MoveProject, ProjectRailMessage.Changed())
       s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: s.model.projects, marks: {} }))
       s.send(ProjectRailMessage.Nudged({ path: rangement.path, step: 1 }))
       assert.deepStrictEqual(
         s.model.projects.map(project => project.name),
-        ['petit-port', 'maocode', 'rangement'],
+        ['petit-port', 'notrecode', 'rangement'],
         'the last one goes no further',
       )
     }),
   )
 
   it('movedProjects matches what projects.move writes', () => {
-    const names = (path: string, before: string | null) => movedProjects([maocode, petitPort, rangement], path, before).map(project => project.name)
-    assert.deepStrictEqual(names(rangement.path, maocode.path), ['rangement', 'maocode', 'petit-port'])
-    assert.deepStrictEqual(names(maocode.path, null), ['petit-port', 'rangement', 'maocode'])
-    assert.deepStrictEqual(names(maocode.path, maocode.path), ['maocode', 'petit-port', 'rangement'])
+    const names = (path: string, before: string | null) => movedProjects([notrecode, petitPort, rangement], path, before).map(project => project.name)
+    assert.deepStrictEqual(names(rangement.path, notrecode.path), ['rangement', 'notrecode', 'petit-port'])
+    assert.deepStrictEqual(names(notrecode.path, null), ['petit-port', 'rangement', 'notrecode'])
+    assert.deepStrictEqual(names(notrecode.path, notrecode.path), ['notrecode', 'petit-port', 'rangement'])
   })
 
   it('a tile wears the project’s initials and the same tone as its rows', () => {
     assert.strictEqual(ThreadRow.initialsOf('petit-port'), 'PP')
-    assert.strictEqual(ThreadRow.initialsOf('maocode'), 'MA')
+    assert.strictEqual(ThreadRow.initialsOf('notrecode'), 'NO')
     assert.strictEqual(ThreadRow.initialsOf('ggwp.cards'), 'GC')
     assert.strictEqual(ThreadRow.initialsOf(''), '?')
-    assert.strictEqual(ThreadRow.toneOf('maocode'), ThreadRow.toneOf('maocode'))
+    assert.strictEqual(ThreadRow.toneOf('notrecode'), ThreadRow.toneOf('notrecode'))
     assert.include([0, 1, 2], ThreadRow.toneOf('rangement'))
   })
 })

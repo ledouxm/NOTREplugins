@@ -18,7 +18,7 @@ describe('MQTT codec', () => {
   it('encodes CONNECT, SUBSCRIBE and PUBLISH that decode back to what was sent', () => {
     const reader = new FrameReader()
     const bytes = [
-      Mqtt.encode.connect({ clientId: 'maocode-1', username: 'bblp', password: 'code1234', keepAliveSeconds: 60 }),
+      Mqtt.encode.connect({ clientId: 'notrecode-1', username: 'bblp', password: 'code1234', keepAliveSeconds: 60 }),
       Mqtt.encode.subscribe(7, 'device/SERIAL/report'),
       Mqtt.encode.publish('device/SERIAL/request', '{"pushing":{"command":"pushall"}}'),
     ]
@@ -36,7 +36,7 @@ describe('MQTT codec', () => {
     )
     const [connect, subscribe, publish] = frames
     if (connect === undefined || subscribe === undefined || publish === undefined) return assert.fail('three frames')
-    assert.deepInclude(Mqtt.decodeConnect(connect), { protocol: 'MQTT', clientId: 'maocode-1', username: 'bblp', password: 'code1234', keepAlive: 60 })
+    assert.deepInclude(Mqtt.decodeConnect(connect), { protocol: 'MQTT', clientId: 'notrecode-1', username: 'bblp', password: 'code1234', keepAlive: 60 })
     assert.deepStrictEqual(Mqtt.decodeSubscribe(subscribe), { packetId: 7, topic: 'device/SERIAL/report' })
     const message = Mqtt.decodePublish(publish)
     assert.strictEqual(message.topic, 'device/SERIAL/request')

@@ -1,5 +1,5 @@
-import { PageCommands } from '@maocode/runtime-contracts/page-commands'
-import type { UiContribution } from '@maocode/runtime-contracts/ui'
+import { PageCommands } from '@notrecode/runtime-contracts/page-commands'
+import type { UiContribution } from '@notrecode/runtime-contracts/ui'
 import { Schema } from 'effect'
 
 /**
@@ -20,7 +20,7 @@ export const viewerPanel = {
   params: ['threadId', 'path'],
   instanceKey: 'path',
   keywords: '3d stl 3mf obj model mesh print slice orca orcaslicer bambu',
-  source: { _tag: 'Island', module: 'maocode-plugin-print3d/ui/viewer', path: 'ui/viewer.js', style: 'ui/viewer.css' },
+  source: { _tag: 'Island', module: 'notrecode-plugin-print3d/ui/viewer', path: 'ui/viewer.js', style: 'ui/viewer.css' },
 } satisfies UiContribution
 
 /** The panel's path param: the model file it shows, in the thread whose workspace holds it. */
@@ -124,6 +124,6 @@ export const print3dToolCards = ['print3d.models', 'print3d.slice'].map(
       slot: `timeline.card:${tool}`,
       id: `print3d.card.${tool}`,
       title: tool === 'print3d.slice' ? 'Slice' : '3D model',
-      source: { _tag: 'Island', module: 'maocode-plugin-print3d/ui/tool-card', path: 'ui/tool-card.js', style: 'ui/tool-card.css' },
+      source: { _tag: 'Island', module: 'notrecode-plugin-print3d/ui/tool-card', path: 'ui/tool-card.js', style: 'ui/tool-card.css' },
     }) satisfies UiContribution,
 )

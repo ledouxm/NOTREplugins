@@ -1,5 +1,5 @@
 {
-  "name": "maocode-plugin-project-dashboard",
+  "name": "notrecode-plugin-project-dashboard",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -9,11 +9,9 @@
     ".": "./project-dashboard.plugin.ts"
   },
   "peerDependencies": {
-    "@maocode/docklayout": "*",
-    "@maocode/kernel": "*",
-    "@maocode/mcp": "*",
-    "@maocode/runtime-contracts": "*",
-    "@maocode/storage": "*",
+    "@notrecode/kernel": "*",
+    "@notrecode/runtime-contracts": "*",
+    "@notrecode/storage": "*",
     "effect": "*"
   },
   "islands": [

@@ -2,6 +2,6 @@ packages:
   - plugins/*
 
 saveExact: true
-# maocode and Effect are peers the installation provides (docs/guide/plugin-author.md §1): never installed into a
-# plugin's own folder, where they would win over the shims maocode writes there and load a second copy.
+# notrecode and Effect are peers the installation provides (docs/guide/plugin-author.md §1): never installed into a
+# plugin's own folder, where they would win over the shims notrecode writes there and load a second copy.
 autoInstallPeers: false

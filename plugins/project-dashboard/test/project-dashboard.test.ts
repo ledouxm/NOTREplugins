@@ -1,8 +1,11 @@
 import * as NodeServices from '@effect/platform-node/NodeServices'
 import { SqliteClient } from '@effect/sql-sqlite-node'
 import { assert, describe, it } from '@effect/vitest'
-import { contribute, defineOperation, definePlugin, makeKernel } from '@maocode/kernel'
-import { UiContribution, uiContributions } from '@maocode/runtime-contracts/ui'
+import { contribute } from '@notrecode/kernel/contribution'
+import { makeKernel } from '@notrecode/kernel/kernel'
+import { defineOperation } from '@notrecode/kernel/operation'
+import { definePlugin } from '@notrecode/kernel/plugin'
+import { UiContribution, uiContributions } from '@notrecode/runtime-contracts/ui'
 import { Effect, Layer, Schema } from 'effect'
 import {
   projectDashboardAddLink,
@@ -61,7 +64,7 @@ const printersPanel = {
   icon: 'monitor',
   params: ['printerId'],
   keywords: 'printer 3d bambu',
-  source: { _tag: 'Island', module: '@maocode/printers/ui/panel' },
+  source: { _tag: 'Island', module: '@notrecode/printers/ui/panel' },
 } satisfies UiContribution
 const pluginPage = {
   _tag: 'PanelKind',
@@ -70,7 +73,7 @@ const pluginPage = {
   title: 'Plugin',
   params: ['plugin'],
   needs: ['plugin'],
-  source: { _tag: 'Island', module: '@maocode/plugin-manager/ui/page' },
+  source: { _tag: 'Island', module: '@notrecode/plugin-manager/ui/page' },
 } satisfies UiContribution
 
 interface Sent {
@@ -163,7 +166,7 @@ describe('project dashboard', () => {
           'a view that needs a value of its own is no link',
         )
         const unknown = yield* Effect.flip(kernel.invoke(projectDashboardAddLink, { project, kind: 'nope.panel' }))
-        assert.include(JSON.stringify(unknown), 'mao dashboard destinations')
+        assert.include(JSON.stringify(unknown), 'notre dashboard destinations')
       }),
     ),
   )

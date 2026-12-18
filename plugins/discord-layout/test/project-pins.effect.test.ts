@@ -2,7 +2,7 @@
 import { HtmlCommand } from '@effect/ui/html'
 import { Story } from '@effect/ui/testing'
 import { assert, describe, it } from '@effect/vitest'
-import { IslandEvents } from '@maocode/web-plugin'
+import { IslandEvents } from '@notrecode/web-plugin'
 import { Effect } from 'effect'
 import { LoadDestinations, LoadPins, offered, PinsMessage, PinView, ProjectPinsNoDeps, Unpin } from '../src/ui/project-pins.ts'
 
@@ -11,7 +11,7 @@ import { LoadDestinations, LoadPins, offered, PinsMessage, PinView, ProjectPinsN
  * dashboard's, by id), and a + that pins any view the plugins declare.
  */
 
-const project = '/h/dev/maocode'
+const project = '/h/dev/notrecode'
 const printers = { id: 'p1', title: 'Printers', icon: 'monitor', command: 'page.panel.open', input: { kind: 'printers.panel' } }
 const destinations = [
   { kind: 'printers.panel', title: 'Printers', description: 'The printers on the LAN', icon: 'monitor', keywords: 'printers printers.panel' },

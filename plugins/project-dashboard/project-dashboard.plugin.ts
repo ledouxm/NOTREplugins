@@ -1,8 +1,8 @@
-import { definePlugin } from '@maocode/kernel'
+import { definePlugin } from '@notrecode/kernel/plugin'
 import { Effect, Path } from 'effect'
 import { projectDashboardPlugin } from './src/plugin.ts'
 
-/** The project-dashboard plugin as maocode loads it: from `plugins.directories` while developing (hot, with closure imports), or installed. */
+/** The project-dashboard plugin as notrecode loads it: from `plugins.directories` while developing (hot, with closure imports), or installed. */
 const plugin = projectDashboardPlugin()
 
 export default definePlugin({

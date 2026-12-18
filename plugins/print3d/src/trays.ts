@@ -1,4 +1,4 @@
-import type { AmsTray, AmsUnit, PrinterStatus } from 'maocode-plugin-printers/contracts'
+import type { AmsTray, AmsUnit, PrinterStatus } from 'notrecode-plugin-printers/contracts'
 
 /**
  * Which AMS tray feeds which filament of a sliced file: the Print… dialog's pre-selection and the 3D view's "use this

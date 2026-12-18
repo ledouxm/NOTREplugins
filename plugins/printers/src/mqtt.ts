@@ -242,7 +242,7 @@ const session = Effect.fn('printer mqtt session')(function* (input: {
     return yield* new MqttRefused({
       code,
       message: Mqtt.refusal(code),
-      hint: 'Check the access code on the printer (Settings › Network, LAN only), then give it again: `mao printers update <id> --access-code …`.',
+      hint: 'Check the access code on the printer (Settings › Network, LAN only), then give it again: `notre printers update <id> --access-code …`.',
     })
   const messages = yield* Queue.sliding<MqttMessage>(input.capacity ?? 256)
   const closed = yield* Deferred.make<MqttLost>()
@@ -294,6 +294,6 @@ const session = Effect.fn('printer mqtt session')(function* (input: {
 })
 
 /** A client id unique per connection, as two clients with one id would kick each other off the printer's broker. */
-const clientId = Effect.sync(() => `maocode-${crypto.randomUUID().slice(0, 13)}`)
+const clientId = Effect.sync(() => `notrecode-${crypto.randomUUID().slice(0, 13)}`)
 
 export const MqttClient = { session, clientId } as const

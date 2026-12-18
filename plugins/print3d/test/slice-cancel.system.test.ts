@@ -1,8 +1,10 @@
 import * as NodeServices from '@effect/platform-node/NodeServices'
 import { assert, describe, it } from '@effect/vitest'
-import { contribute, definePlugin, makeKernel } from '@maocode/kernel'
-import { SqlitePlatform } from '@maocode/storage-sqlite'
-import { workspaceRoot } from '@maocode/tools-core/contracts'
+import { contribute } from '@notrecode/kernel/contribution'
+import { makeKernel } from '@notrecode/kernel/kernel'
+import { definePlugin } from '@notrecode/kernel/plugin'
+import { SqlitePlatform } from '@notrecode/storage-sqlite'
+import { workspaceRoot } from '@notrecode/tools-core/contracts'
 import { Duration, Effect, Fiber, FileSystem, Path, Schedule } from 'effect'
 import { print3dSlice } from '../src/contracts.ts'
 import { print3dPlugin } from '../src/index.ts'
@@ -25,7 +27,7 @@ describe.skipIf(globalThis.process.platform !== 'linux')('cancelling a slice', (
         const fs = yield* FileSystem.FileSystem
         const path = yield* Path.Path
         const fixtures = yield* path.fromFileUrl(new URL('fixtures/', import.meta.url))
-        const root = yield* fs.makeTempDirectoryScoped({ prefix: 'maocode-print3d-cancel-' })
+        const root = yield* fs.makeTempDirectoryScoped({ prefix: 'notrecode-print3d-cancel-' })
         yield* fs.copyFile(path.join(fixtures, 'step-block.stl'), path.join(root, 'step-block.stl'))
         const workspace = definePlugin({
           id: 'test-workspace',

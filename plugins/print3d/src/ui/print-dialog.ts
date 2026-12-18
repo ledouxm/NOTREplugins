@@ -1,14 +1,14 @@
 import { Command, Component, UiSchema } from '@effect/ui'
 import { Html } from '@effect/ui/html'
 import { Dialog } from '@effect/ui-kit'
-import { css } from '@maocode/design/css'
-import { AmsTray, PrintPlan, PrinterStatus, PrinterSummary, printersList, printersPrint, printersStatus } from 'maocode-plugin-printers/contracts'
-import { buttonClasses } from '@maocode/web-plugin/button-classes'
-import { KernelClient, isNotExposed } from '@maocode/web-plugin/client'
-import { closeButton, dialogClasses } from '@maocode/web-plugin/dialog-chrome'
-import { explainError } from '@maocode/web-plugin/errors'
-import { SelectField } from '@maocode/web-plugin/select-field'
-import { switchControl } from '@maocode/web-plugin/switch'
+import { css } from '@notrecode/design/css'
+import { AmsTray, PrintPlan, PrinterStatus, PrinterSummary, printersList, printersPrint, printersStatus } from 'notrecode-plugin-printers/contracts'
+import { buttonClasses } from '@notrecode/web-plugin/button-classes'
+import { KernelClient, isNotExposed } from '@notrecode/web-plugin/client'
+import { closeButton, dialogClasses } from '@notrecode/web-plugin/dialog-chrome'
+import { explainError } from '@notrecode/web-plugin/errors'
+import { SelectField } from '@notrecode/web-plugin/select-field'
+import { switchControl } from '@notrecode/web-plugin/switch'
 import { Effect, Schema } from 'effect'
 import { Trays } from '../trays.ts'
 
@@ -527,7 +527,7 @@ export const PrintDialogNoDeps = Def.make({
               .attr('data-print3d-print-state', 'absent')
               .children(
                 'Printing goes through the printers plugin, which is off here. Turn it on with ',
-                h.code.class(styles.code).children('mao plugins enable printers'),
+                h.code.class(styles.code).children('notre plugins enable printers'),
                 ', then add your printer.',
               ),
           ]
@@ -538,7 +538,7 @@ export const PrintDialogNoDeps = Def.make({
               .attr('data-print3d-print-state', 'none')
               .children(
                 'No printer is set up yet. ',
-                h.code.class(styles.code).children('mao help printers'),
+                h.code.class(styles.code).children('notre help printers'),
                 ' names the command that adds one (a Bambu Lab printer on the LAN needs its IP, serial and access code).',
               ),
           ]

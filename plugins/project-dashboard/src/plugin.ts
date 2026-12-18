@@ -1,8 +1,11 @@
-import { contribute, definePlugin, Kernel, whenLoaded } from '@maocode/kernel'
-import { exposeTools } from '@maocode/mcp/contracts'
-import { migrate } from '@maocode/storage'
-import { serveUiFolder } from '@maocode/docklayout/serve-ui'
-import { contributeUi, UiContribution } from '@maocode/runtime-contracts/ui'
+import { contribute } from '@notrecode/kernel/contribution'
+import { Kernel } from '@notrecode/kernel/kernel-service'
+import { definePlugin } from '@notrecode/kernel/plugin'
+import { whenLoaded } from '@notrecode/kernel/when-loaded'
+import { exposeTools } from '@notrecode/runtime-contracts/exposure'
+import { migrate } from '@notrecode/storage'
+import { serveUiFolder } from '@notrecode/runtime-contracts/ui-host'
+import { contributeUi, UiContribution } from '@notrecode/runtime-contracts/ui'
 import { Clock, Effect, Option, Schema } from 'effect'
 import {
   type Dashboard,
@@ -43,7 +46,7 @@ const nameOf = (project: string) =>
 /** The ask the Customize thread starts with: the person's words, then what the dashboard is made of and where to change it. */
 const customizePrompt = (input: { readonly project: string; readonly request: string; readonly links: ReadonlyArray<{ readonly title: string }> }) =>
   [
-    `Customize the dashboard of the project ${input.project}: the block at the top of the right-hand context column beside each of its threads in the maocode web app.`,
+    `Customize the dashboard of the project ${input.project}: the block at the top of the right-hand context column beside each of its threads in the notrecode web app.`,
     '',
     `What I want: ${input.request}`,
     '',
@@ -72,14 +75,14 @@ export const projectDashboardPlugin = (options: ProjectDashboardPluginOptions = 
           Effect.flatMap(Schema.decodeUnknownEffect(ThreadProject)),
           Effect.map(found => found.project),
           Effect.mapError(() =>
-            refused('no-project', `no thread ${thread} could be read`, 'List the threads with `mao threads list` and pass one of their ids.'),
+            refused('no-project', `no thread ${thread} could be read`, 'List the threads with `notre threads list` and pass one of their ids.'),
           ),
         )
 
       const projectOf = (where: { readonly thread?: string | undefined; readonly project?: string | undefined }) => {
         if (where.project !== undefined) return Effect.succeed<string | null>(where.project)
         if (where.thread !== undefined && where.thread !== '') return projectOfThread(where.thread)
-        return Effect.fail(refused('invalid', 'no project named', 'Pass `project` (a folder from `mao projects list`) or `thread` (one of its threads).'))
+        return Effect.fail(refused('invalid', 'no project named', 'Pass `project` (a folder from `notre projects list`) or `thread` (one of its threads).'))
       }
 
       const requiredProject = (where: { readonly thread?: string | undefined; readonly project?: string | undefined }) =>
@@ -89,7 +92,7 @@ export const projectDashboardPlugin = (options: ProjectDashboardPluginOptions = 
                 refused(
                   'no-project',
                   'this thread runs in no folder, so it belongs to no project',
-                  'Give the thread a folder (`mao threads set-project`), or name the project with `project`.',
+                  'Give the thread a folder (`notre threads set-project`), or name the project with `project`.',
                 ),
               )
             : Effect.succeed(project),
@@ -116,7 +119,7 @@ export const projectDashboardPlugin = (options: ProjectDashboardPluginOptions = 
             .toSorted((left, right) => left.title.localeCompare(right.title))
         }),
         Effect.mapError(() =>
-          refused('storage', 'the views the plugins declare could not be read', 'Run `mao doctor` to check the layout plugin, then retry.'),
+          refused('storage', 'the views the plugins declare could not be read', 'Run `notre doctor` to check the layout plugin, then retry.'),
         ),
       )
 
@@ -150,7 +153,7 @@ export const projectDashboardPlugin = (options: ProjectDashboardPluginOptions = 
                     return yield* refused(
                       'unknown-destination',
                       `no enabled plugin declares a view ${kind} that opens on its own`,
-                      'List what a link can open with `mao dashboard destinations`, or turn the plugin on in Settings › Plugins.',
+                      'List what a link can open with `notre dashboard destinations`, or turn the plugin on in Settings › Plugins.',
                     )
                   return {
                     title: input.title ?? known.title,
@@ -167,7 +170,7 @@ export const projectDashboardPlugin = (options: ProjectDashboardPluginOptions = 
                 return yield* refused(
                   'invalid',
                   'the link names nothing to open',
-                  'Pass `kind` (a view from `mao dashboard destinations`) or `command` with its `input`.',
+                  'Pass `kind` (a view from `notre dashboard destinations`) or `command` with its `input`.',
                 )
               })
               const links = yield* store.links(project)
@@ -178,7 +181,7 @@ export const projectDashboardPlugin = (options: ProjectDashboardPluginOptions = 
                 return yield* refused(
                   'limit',
                   `this project already has ${maxLinks} links`,
-                  'Unpin one first (`mao dashboard unpin`, or its × on the dashboard).',
+                  'Unpin one first (`notre dashboard unpin`, or its × on the dashboard).',
                 )
               const createdAt = yield* Clock.currentTimeMillis
               const id = globalThis.crypto.randomUUID().slice(0, 8)
@@ -205,7 +208,7 @@ export const projectDashboardPlugin = (options: ProjectDashboardPluginOptions = 
                 refused(
                   'storage',
                   `the Customize thread could not ${step}`,
-                  'Open the thread list to see what was created, then retry; `mao doctor` checks the agent.',
+                  'Open the thread list to see what was created, then retry; `notre doctor` checks the agent.',
                 )
               const created = yield* kernel
                 .invokeEncoded('threads.create', { title, project })

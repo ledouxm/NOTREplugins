@@ -1,19 +1,19 @@
 import { Command, Component, Subscription, UiSchema, type View } from '@effect/ui'
 import { Html } from '@effect/ui/html'
-import { css } from '@maocode/design/css'
-import { IslandEvents, type IslandModule, IslandParams } from '@maocode/web-plugin'
-import { KernelClient } from '@maocode/web-plugin/client'
-import { CountBadge } from '@maocode/web-plugin/count-badge'
-import { classes, truncate } from '@maocode/web-plugin/design'
-import { iconMasks } from '@maocode/web-plugin/icons'
-import { pageTurns } from '@maocode/web-plugin/page-sources'
-import { viewer } from '@maocode/web-plugin/viewer'
+import { css } from '@notrecode/design/css'
+import { IslandEvents, type IslandModule, IslandParams } from '@notrecode/web-plugin'
+import { KernelClient } from '@notrecode/web-plugin/client'
+import { CountBadge } from '@notrecode/web-plugin/count-badge'
+import { classes, truncate } from '@notrecode/web-plugin/design'
+import { iconMasks } from '@notrecode/web-plugin/icons'
+import { pageTurns } from '@notrecode/web-plugin/page-sources'
+import { viewer } from '@notrecode/web-plugin/viewer'
 import { Duration, Effect, Schema, Stream } from 'effect'
-import { threadsWatch } from '@maocode/threads/contracts'
-import { threadsCounts } from '@maocode/threads/facts'
-import { byPlacement, projectsList, projectsMove } from '@maocode/threads/projects'
-import { ListUrl } from '@maocode/threads/list-url'
-import { ThreadRow } from '@maocode/threads/thread-list-helpers'
+import { threadsWatch } from '@notrecode/threads/contracts'
+import { threadsCounts } from '@notrecode/threads/facts'
+import { byPlacement, projectsList, projectsMove } from '@notrecode/threads/projects'
+import { ListUrl } from '@notrecode/threads/list-url'
+import { ThreadRow } from '@notrecode/threads/thread-list-helpers'
 
 /**
  * The project rail (owner 2026-12-07, after DSH's Discord shell): under the left rail's tools and its +, one tile per
@@ -29,7 +29,7 @@ import { ThreadRow } from '@maocode/threads/thread-list-helpers'
  * ends, or a read moves the person's place, never on a timer.
  */
 
-const ProjectPicker = Component.lazy('ProjectPicker', () => import('@maocode/threads/project-picker').then(module => module.ProjectPicker))
+const ProjectPicker = Component.lazy('ProjectPicker', () => import('@notrecode/threads/project-picker').then(module => module.ProjectPicker))
 
 /** At most this many projects are counted at once: a long list draws its tiles first, its marks as they come. */
 const countConcurrency = 6
@@ -48,7 +48,7 @@ export const tileMarks = (marks: typeof Marks.Type | undefined, current: boolean
 })
 
 /** Where this device keeps the project picked last (`''` for Home), so the next load opens on it (owner 2026-12-11). */
-const lastPickKey = 'maocode.discord-layout.project'
+const lastPickKey = 'notrecode.discord-layout.project'
 
 const lastPick = (): string | null => {
   try {
@@ -78,7 +78,7 @@ export const openingProject = (remembered: string | null, projects: ReadonlyArra
 let opened = false
 
 /** The drag's payload type: a project tile's path. */
-const dragType = 'application/x-maocode-project'
+const dragType = 'application/x-notrecode-project'
 
 /** The projects with `path` moved before `before` (last when `null`): what `projects.move` writes, shown at once. */
 export const movedProjects = <P extends { readonly path: string }>(projects: ReadonlyArray<P>, path: string, before: string | null): ReadonlyArray<P> => {

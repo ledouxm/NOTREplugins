@@ -1,10 +1,10 @@
-import { definePlugin } from '@maocode/kernel'
-import { PluginControl } from '@maocode/runtime'
+import { definePlugin } from '@notrecode/kernel/plugin'
+import { PluginControl } from '@notrecode/runtime-contracts/services'
 import { Effect, Option, Path, Schema } from 'effect'
 import { bambuLink } from './src/node.ts'
 import { printersPlugin } from './src/plugin.ts'
 
-/** `plugins.installed.printers.config` (`mao plugins configure printers '{…}'`): validated, and drawn as a form. */
+/** `plugins.installed.printers.config` (`notre plugins configure printers '{…}'`): validated, and drawn as a form. */
 export const configSchema = Schema.Struct({
   ffmpeg: Schema.optionalKey(Schema.String).annotate({
     description: 'The ffmpeg the live camera runs (an absolute path, or a name on the server’s PATH). Default `ffmpeg`.',
@@ -14,7 +14,7 @@ export const configSchema = Schema.Struct({
   }),
 })
 
-/** The installation's settings when maocode runs the plugin; the defaults anywhere else (a bare kernel, a test). */
+/** The installation's settings when notrecode runs the plugin; the defaults anywhere else (a bare kernel, a test). */
 const settings = Effect.gen(function* () {
   const control = yield* Effect.serviceOption(PluginControl)
   const raw = Option.isSome(control) ? yield* control.value.settingsOf('printers') : undefined
@@ -22,8 +22,8 @@ const settings = Effect.gen(function* () {
 })
 
 /**
- * The printers plugin as maocode loads it: from `plugins.directories` while developing (hot, with
- * `plugins.imports: 'closure'`), or installed (`mao plugins install`). With no printer configured it opens no socket and
+ * The printers plugin as notrecode loads it: from `plugins.directories` while developing (hot, with
+ * `plugins.imports: 'closure'`), or installed (`notre plugins install`). With no printer configured it opens no socket and
  * runs no process; the first `printers.add` is the person's own step.
  */
 const plugin = printersPlugin({ link: bambuLink })

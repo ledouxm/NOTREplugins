@@ -1,6 +1,6 @@
 import * as NodeRuntime from '@effect/platform-node/NodeRuntime'
 import * as NodeServices from '@effect/platform-node/NodeServices'
-import { buildIslands } from '@maocode/web/island-build'
+import { buildIslands } from '@notrecode/web/island-build'
 import { Console, Effect, FileSystem, Path, Schema, Stdio } from 'effect'
 
 /** What a plugin's `package.json` says about its web views: each island's source and the name of its files in `ui/`. */
@@ -13,7 +13,7 @@ const Manifest = Schema.fromJsonString(
 
 /**
  * Builds every plugin's islands into its `ui/` folder (`node --run build`), or keeps rebuilding them on save
- * (`node --run dev`): with maocode's `plugins.imports: 'closure'`, a rebuilt `ui/` file reloads the open panel.
+ * (`node --run dev`): with notrecode's `plugins.imports: 'closure'`, a rebuilt `ui/` file reloads the open panel.
  */
 const program = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem

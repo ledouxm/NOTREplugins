@@ -103,11 +103,11 @@ const sliced = ViewerMessage.SliceRead({
     path: '/work/two-colour.gcode.3mf',
     name: 'two-colour.gcode.3mf',
     printer: 'Bambu Lab X1 Carbon 0.4 nozzle',
-    process: 'maocode · 0.20mm Standard @BBL X1C',
+    process: 'notrecode · 0.20mm Standard @BBL X1C',
     plate: 'Textured PEI Plate',
     filaments: [
-      { index: 1, preset: 'maocode 1 · Bambu PLA Basic @BBL X1C', material: 'PLA', colour: '#161616', grams: 10.31, metres: 3.4 },
-      { index: 2, preset: 'maocode 2 · Bambu PLA Basic @BBL X1C', material: 'PLA', colour: '#F98C36', grams: 10.68, metres: 3.52 },
+      { index: 1, preset: 'notrecode 1 · Bambu PLA Basic @BBL X1C', material: 'PLA', colour: '#161616', grams: 10.31, metres: 3.4 },
+      { index: 2, preset: 'notrecode 2 · Bambu PLA Basic @BBL X1C', material: 'PLA', colour: '#F98C36', grams: 10.68, metres: 3.52 },
     ],
     totalTime: '1h 58m 48s',
     layers: 120,
@@ -442,14 +442,14 @@ describe('the Print… dialog', () => {
       absent
         .resolve(ListPrinters, PrintDialogMessage.ListFailed({ message: 'printers.list is not registered in this generation', absent: true }))
         .expect(Locator.attr('data-print3d-print-state', 'absent'))
-        .toHaveText(/mao plugins enable printers/u)
+        .toHaveText(/notre plugins enable printers/u)
         .expect(Locator.attr('data-print3d-print-send', ''))
         .toBeDisabled()
       const none = yield* HtmlScene.make(PrintDialogNoDeps, dialogProps)
       none
         .resolve(ListPrinters, PrintDialogMessage.Listed({ printers: [] }))
         .expect(Locator.attr('data-print3d-print-state', 'none'))
-        .toHaveText(/mao help printers/u)
+        .toHaveText(/notre help printers/u)
     }),
   )
 
