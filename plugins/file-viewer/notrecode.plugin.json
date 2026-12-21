@@ -1,0 +1,14 @@
+{
+  "id": "file-viewer",
+  "name": "File viewer",
+  "description": "The Viewer panel: any file an agent read or wrote, drawn for what it is (pictures with zoom and compare, Markdown, code, tables, PDF, video, sound), and the pictures a tool read or captured shown under its row.",
+  "version": "0.1.0",
+  "entry": "file-viewer.plugin.ts",
+  "config": "configSchema",
+  "capabilities": {
+    "operations": [
+      "files.*"
+    ],
+    "permissions": []
+  }
+}

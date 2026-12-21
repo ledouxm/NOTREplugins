@@ -1,0 +1,28 @@
+{
+  "name": "notrecode-plugin-file-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "The Viewer panel for notrecode: any file drawn for what it is, on one zoom stage, and the pictures a tool read or captured under its row.",
+  "type": "module",
+  "exports": {
+    ".": "./file-viewer.plugin.ts",
+    "./contracts": "./src/contracts.ts"
+  },
+  "peerDependencies": {
+    "@notrecode/kernel": "*",
+    "@notrecode/runtime-contracts": "*",
+    "@notrecode/tools-core": "*",
+    "effect": "*"
+  },
+  "islands": [
+    {
+      "entry": "src/ui/viewer.ts",
+      "name": "viewer"
+    },
+    {
+      "entry": "src/ui/tool-thumbs.ts",
+      "name": "tool-thumbs"
+    }
+  ]
+}

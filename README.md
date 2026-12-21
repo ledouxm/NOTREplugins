@@ -11,6 +11,7 @@ changes can go upstream on their own and these plugins evolve at their own pace.
 | `discord-layout`    | Discord's layout: projects as servers in the left rail, a project's thread list read as its channels      |
 | `scene3d`           | Collaborative 3D scenes (`.scene3d`, one JSON file each): live navigable view, 3-way merge of agents' edits |
 | `tab-keys`          | In the installed app, Ctrl+T, Ctrl+W and Ctrl+Tab open, close and step through notrecode's tabs            |
+| `file-viewer`       | A Viewer panel for any file (picture, Markdown, table, PDF, video…), and thumbnails under tool calls       |
 
 Plans and decisions moved out of notrecode with these plugins are under `plans/`.
 
