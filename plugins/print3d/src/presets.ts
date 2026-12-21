@@ -292,6 +292,11 @@ export class Presets {
       height: height !== undefined && Number.isFinite(tall) && tall > 0 ? tall : null,
     }
   }
+  /** OrcaSlicer's `bed_exclude_area` (`["0x0", "18x0", "18x28", "0x28"]`) as the box around its points; null when empty. */
+  static excludeOf(area: ReadonlyArray<string>): { readonly min: readonly [number, number]; readonly max: readonly [number, number] } | null {
+    const bed = Presets.bedOf(area, undefined)
+    return bed === null || bed.max[0] <= bed.min[0] || bed.max[1] <= bed.min[1] ? null : { min: bed.min, max: bed.max }
+  }
   static readonly temperatureKeyOf = temperatureKeyOf
   static readonly isProtected = isProtected
   static readonly normalise = normalise

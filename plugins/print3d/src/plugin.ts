@@ -703,7 +703,10 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
         const chosen = choose(snapshot, stored)
         if (chosen === undefined) return fallback
         const bed = bedOfPrinter(snapshot, chosen.printer.id)
-        return bed === null ? fallback : { min: bed.min, max: bed.max, printer: chosen.printer.name }
+        const excluded = Presets.excludeOf(listOf((flat(snapshot, chosen.printer.id) ?? {})['bed_exclude_area']))
+        return bed === null
+          ? fallback
+          : { min: bed.min, max: bed.max, exclude: excluded === null ? [] : [excluded], printer: chosen.printer.name }
       })
 
       const makePlate = Effect.fn('print3d plate')(function* (input: typeof print3dPlate.input.Type): Effect.fn.Return<PlateOutcome, Print3dFileRefused, Kernel> {

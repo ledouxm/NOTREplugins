@@ -42,6 +42,24 @@ describe('print3d plate', () => {
     }
   })
 
+  it('keeps clear of an excluded area, as the X1C front-left corner', () => {
+    const x1c = { min: [0, 0], max: [256, 256], exclude: [{ min: [0, 0], max: [18, 28] }] } as const
+    const packed = packPlates([{ name: 'pied', corners: box(110, 110, 108), copies: 4 }], x1c)
+    assert.strictEqual(packed.plates.length, 1)
+    const placements = packed.plates[0]?.placements ?? []
+    assert.strictEqual(placements.length, 4)
+    const zone = { x: 9, y: 14, width: 18, depth: 28 }
+    for (const [index, a] of placements.entries()) {
+      assert.isFalse(overlaps(a, zone))
+      assert.isAtMost(a.x + a.width / 2, 251)
+      for (const b of placements.slice(index + 1)) assert.isFalse(overlaps(a, b))
+    }
+    // Wider than what is left beside the zone: the row starts above it instead.
+    const wide = packPlates([{ name: 'plaque', corners: box(240, 60, 4), copies: 1 }], x1c)
+    const placed = wide.plates[0]?.placements[0]
+    assert.isFalse(placed === undefined || overlaps(placed, zone))
+  })
+
   it('spills onto a second plate and turns what only fits turned', () => {
     const packed = packPlates(
       [

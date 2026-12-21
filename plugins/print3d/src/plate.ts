@@ -8,6 +8,8 @@
 export interface PlateBed {
   readonly min: readonly [number, number]
   readonly max: readonly [number, number]
+  /** Areas nothing may stand on (OrcaSlicer's `bed_exclude_area`, e.g. the X1's front-left corner), as boxes. */
+  readonly exclude?: ReadonlyArray<{ readonly min: readonly [number, number]; readonly max: readonly [number, number] }>
 }
 
 /** One part to lay out: its full-resolution corners (`x y z` three times per triangle) and how many copies. */
@@ -84,7 +86,9 @@ const shapeOf = (index: number, input: PlateInput, turn: boolean): Shape => {
 
 /**
  * Lays the inputs out on as many beds as they need: rows from the front left, the deepest parts first, `gap` between
- * parts and `margin` from the edges. A part wider than the bed but not deeper is turned a quarter.
+ * parts and `margin` from the edges. A part wider than the bed but not deeper is turned a quarter. A part that would
+ * stand on an excluded area moves right past it (or to the next row); one that fits nowhere beside it on an empty
+ * bed is placed as if there were none, for the slicer to report.
  */
 export const packPlates = (inputs: ReadonlyArray<PlateInput>, bed: PlateBed, options: { readonly gap?: number; readonly margin?: number } = {}): PackOutcome => {
   const gap = options.gap ?? 6
@@ -93,6 +97,10 @@ export const packPlates = (inputs: ReadonlyArray<PlateInput>, bed: PlateBed, opt
   const front = bed.min[1] + margin
   const usableWidth = bed.max[0] - bed.min[0] - 2 * margin
   const usableDepth = bed.max[1] - bed.min[1] - 2 * margin
+  // Excluded areas in the layout's coordinates (from the margins' corner).
+  const zones = (bed.exclude ?? []).map(zone => ({ min: [zone.min[0] - left, zone.min[1] - front], max: [zone.max[0] - left, zone.max[1] - front] }) as const)
+  const zoneUnder = (x: number, y: number, width: number, depth: number) =>
+    zones.find(zone => x < zone.max[0] + gap && x + width > zone.min[0] - gap && y < zone.max[1] + gap && y + depth > zone.min[1] - gap)
   const shapes: Array<{ readonly corners: Float32Array; readonly turned: boolean } | undefined> = []
   const tooBig: Array<{ readonly name: string; readonly width: number; readonly depth: number }> = []
   const copies: Array<Shape & { readonly turned: boolean }> = []
@@ -116,17 +124,36 @@ export const packPlates = (inputs: ReadonlyArray<PlateInput>, bed: PlateBed, opt
   let rowY = 0
   let rowDepth = 0
   for (const shape of copies) {
-    if (x > 0 && x + shape.width > usableWidth) {
-      rowY += rowDepth + gap
-      x = 0
-      rowDepth = 0
-    }
-    if (rowY + shape.depth > usableDepth) {
-      plates.push(plate)
-      plate = []
-      x = 0
-      rowY = 0
-      rowDepth = 0
+    let avoid = zones.length > 0
+    for (;;) {
+      if (x > 0 && x + shape.width > usableWidth) {
+        rowY += rowDepth + gap
+        x = 0
+        rowDepth = 0
+      }
+      if (rowY + shape.depth > usableDepth) {
+        if (plate.length === 0) {
+          // Nowhere beside the excluded areas on an empty bed: back to the corner, zones ignored.
+          avoid = false
+          x = 0
+          rowY = 0
+          rowDepth = 0
+          break
+        }
+        plates.push(plate)
+        plate = []
+        x = 0
+        rowY = 0
+        rowDepth = 0
+      }
+      const zone = avoid ? zoneUnder(x, rowY, shape.width, shape.depth) : undefined
+      if (zone === undefined) break
+      x = Math.max(x, zone.max[0] + gap)
+      if (x + shape.width > usableWidth && rowDepth === 0) {
+        // Nothing in this row yet and no room past the zone: start the row below it.
+        rowY = zone.max[1] + gap
+        x = 0
+      }
     }
     plate.push({
       index: shape.index,
