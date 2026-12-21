@@ -6,6 +6,14 @@ OrcaSlicer and writes `<name>.gcode.3mf` beside the model, and the Sliced tab dr
 public contract is [src/contracts.ts](src/contracts.ts); the decisions and progress are in
 [plans/33](../../plans/33-3d-print.md).
 
+## Use cases
+
+1. **Looking at a part before printing it**: an agent that wrote an STL or a 3MF calls `print3d.models`, and its card's Open 3D view shows the parts in their filament colours, each one hideable, on a phone too.
+2. **Slicing without opening a desktop slicer**: `notre print3d slice part.3mf` (or the panel's Slice button) runs OrcaSlicer with the stored setup and answers the print time, the layers and the grams per filament; `notre print3d slice-view part.gcode.3mf` reads them back later.
+3. **Changing infill or walls by asking**: "make it 25% infill with three walls" becomes one `print3d.configure` call the Slice tab shows at once, recorded with who made it, and Undo puts the previous setup back.
+4. **Checking a slice layer by layer**: the Sliced tab's layer slider shows where supports, bridges and the first layers go, coloured by feature or by filament, before anything is sent to the printer.
+5. **Printing on the right spools**: Print… lists the printer's AMS trays with their colour and material, pre-selects the best tray per filament and sends the job only when the person presses Print.
+
 ## Operations
 
 | Operation           | Kind     | What                                                                                                     |

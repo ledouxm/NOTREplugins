@@ -4,6 +4,13 @@
 after checks the caller sees first. The public contract is [src/contracts.ts](src/contracts.ts); print3d's Print…
 dialog reaches the plugin only through those operations ([plans/33](../../plans/33-3d-print.md)).
 
+## Use cases
+
+1. **Checking a print from the couch**: `notre printers status <id>` (or the panel on a phone) says how far the job is, how long is left and the nozzle and bed temperatures, and the panel's Watch live shows the camera.
+2. **Knowing what is loaded before slicing**: the AMS trays come with colour, material, remaining filament and the matching OrcaSlicer preset, so print3d's Slice tab and an agent pick a filament the printer actually holds.
+3. **Sending a slice to the printer**: `printers.print` answers the plan first (online, idle, sliced for this model, each tray holding the right material) and starts the job with the tray mapping only when the person confirms.
+4. **Stopping a print that went wrong**: `notre printers control <id> stop` previews, and `--confirm` cancels the job.
+
 ## Operations
 
 | Operation               | Kind         | What                                                                                                    |
