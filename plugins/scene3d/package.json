@@ -1,0 +1,41 @@
+{
+  "name": "notrecode-plugin-scene3d",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Collaborative 3D scenes for notrecode: one .scene3d file per scene, edited by people and agents at once, merged on save, watched live.",
+  "type": "module",
+  "exports": {
+    ".": "./scene3d.plugin.ts",
+    "./contracts": "./src/contracts.ts"
+  },
+  "dependencies": {
+    "notrecode-plugin-print3d": "workspace:*",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0"
+  },
+  "peerDependencies": {
+    "@notrecode/kernel": "*",
+    "@notrecode/runtime-contracts": "*",
+    "@notrecode/storage": "*",
+    "@notrecode/threads": "*",
+    "@notrecode/tools-core": "*",
+    "effect": "*"
+  },
+  "islands": [
+    {
+      "entry": "src/ui/studio.ts",
+      "name": "studio"
+    },
+    {
+      "entry": "src/ui/tool-card.ts",
+      "name": "tool-card"
+    },
+    {
+      "entry": "src/ui/assembly-card.ts",
+      "name": "assembly-card"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "scene3d",
+  "name": "3D scenes",
+  "description": "Collaborative 3D scenes: one .scene3d file per scene, edited by people and agents at once, merged on save, watched live in a navigable view.",
+  "version": "0.1.0",
+  "entry": "scene3d.plugin.ts",
+  "capabilities": {
+    "operations": [
+      "scene3d.*"
+    ],
+    "permissions": []
+  }
+}
