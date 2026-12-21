@@ -9,6 +9,8 @@ changes can go upstream on their own and these plugins evolve at their own pace.
 | `print3d`           | 3D models (STL, 3MF, OBJ) in a viewer beside the thread, OrcaSlicer slicing, printing through `printers`   |
 | `project-dashboard` | A project's dashboard at the top of a thread's context column: quick links and a Customize thread         |
 | `discord-layout`    | Discord's layout: projects as servers in the left rail, a project's thread list read as its channels      |
+| `scene3d`           | Collaborative 3D scenes (`.scene3d`, one JSON file each): live navigable view, 3-way merge of agents' edits |
+| `tab-keys`          | In the installed app, Ctrl+T, Ctrl+W and Ctrl+Tab open, close and step through notrecode's tabs            |
 
 Plans and decisions moved out of notrecode with these plugins are under `plans/`.
 
@@ -43,7 +45,7 @@ node --run typecheck
 Point notrecode at the plugin folder and let it follow imports:
 
 ```sh
-notre config set plugins.directories '["/home/martin/projects/maocode-plugins/plugins/printers", "/home/martin/projects/maocode-plugins/plugins/print3d", "/home/martin/projects/maocode-plugins/plugins/project-dashboard", "/home/martin/projects/maocode-plugins/plugins/discord-layout"]'
+notre config set plugins.directories '["/home/martin/projects/maocode-plugins/plugins/printers", "/home/martin/projects/maocode-plugins/plugins/print3d", "/home/martin/projects/maocode-plugins/plugins/project-dashboard", "/home/martin/projects/maocode-plugins/plugins/discord-layout", "/home/martin/projects/maocode-plugins/plugins/scene3d", "/home/martin/projects/maocode-plugins/plugins/tab-keys"]'
 notre config set plugins.imports closure
 node --run dev                         # rebuilds the views on every save
 ```

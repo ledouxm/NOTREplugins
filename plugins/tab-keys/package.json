@@ -1,0 +1,22 @@
+{
+  "name": "notrecode-plugin-tab-keys",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "In the installed app, a browser's tab keys work on notrecode's tabs: Ctrl+T opens a new tab, Ctrl+W closes the focused one, Ctrl+Tab and Ctrl+Shift+Tab step through them.",
+  "type": "module",
+  "exports": {
+    ".": "./tab-keys.plugin.ts"
+  },
+  "peerDependencies": {
+    "@notrecode/kernel": "*",
+    "@notrecode/runtime-contracts": "*",
+    "effect": "*"
+  },
+  "islands": [
+    {
+      "entry": "src/ui/tab-keys.ts",
+      "name": "tab-keys"
+    }
+  ]
+}
