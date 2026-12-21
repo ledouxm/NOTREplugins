@@ -102,3 +102,5 @@ Clicking the stage selects the whole part. The selection bar acts on what is sel
 "Export CSV" downloads the whole list. When an agent calls `scene3d.show`, its message appears above the scene with a
 "Show everything" button. **Freeze** keeps the view where the person put it: the agent's next pointing waits in the
 banner, with **Show** and **Follow the agent**.
+**Hide labels** in the toolbar hides the labels the agent pins. They stay hidden through its next pointings and
+other files, until **Show labels (n)** is clicked.

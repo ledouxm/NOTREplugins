@@ -9,7 +9,7 @@ import { viewSceneCommand } from '../ui-metadata.ts'
 
 /**
  * The card under an agent's `scene3d.create`, `patch`, `write` or `read` row (`timeline.card:<tool>`): the scene, what
- * the call changed, the conflicts it settled if any, and the one button that opens the scene live in the group in use. It
+ * the call changed, the conflicts it settled if any, and the one button that opens the scene live in the right dock. It
  * reads the call from the thread (`messages.list`, by the slot's `callId`), so nothing is stored for it.
  */
 

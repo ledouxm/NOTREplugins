@@ -109,6 +109,8 @@ const Model = Schema.Struct({
   /** false: the view stays where the person put it, and what an agent points at waits in `heldFocus`. */
   follow: Schema.Boolean,
   heldFocus: Schema.NullOr(SceneFocus),
+  /** false: the labels an agent pins stay hidden, whatever it points at next. */
+  showLabels: Schema.Boolean,
   /** The saved view applied (its index), until something else is picked. */
   viewIndex: Schema.NullOr(Schema.Int),
   busy: Busy,
@@ -163,6 +165,7 @@ const StudioMessage = UiSchema.TaggedEnum({
   FocusCleared: {},
   FollowToggled: {},
   HeldShown: {},
+  LabelsToggled: {},
   ViewApplied: { index: Schema.Int },
   ViewSaved: {},
   ViewRemoved: { index: Schema.Int },
@@ -516,6 +519,7 @@ const initial: Model = {
   focus: null,
   follow: true,
   heldFocus: null,
+  showLabels: true,
   viewIndex: null,
   busy: 'none',
   plates: [],
@@ -1501,7 +1505,7 @@ const view = Def.fragment((h, model: Model) => {
                 ghosted: [...drawn.ghosted],
                 pointed: [...drawn.pointed],
                 hovered: [...hovered],
-                labels: drawn.labels.map(label => ({ ...label })),
+                labels: model.showLabels ? drawn.labels.map(label => ({ ...label })) : [],
                 explode: model.explode,
               }).pipe(
                 Mount.map(out =>
@@ -1557,6 +1561,9 @@ const view = Def.fragment((h, model: Model) => {
           editing ? button(h, '+ Box', StudioMessage.Added({ type: 'box' })) : null,
           editing ? button(h, '+ Light', StudioMessage.Added({ type: 'light' })) : null,
           model.plates.length === 0 ? null : button(h, `Open plate${model.plates.length === 1 ? '' : ` (${model.plates.length})`}`, StudioMessage.OpenedPlate({ path: model.plates[0]?.path ?? '' })),
+          drawn.labels.length === 0
+            ? null
+            : button(h, model.showLabels ? 'Hide labels' : `Show labels (${drawn.labels.length})`, StudioMessage.LabelsToggled()),
           button(h, 'Frame', StudioMessage.Frame()),
         )
       : null,
@@ -1831,6 +1838,7 @@ export const Scene3dStudioNoDeps = Def.make({
       const next: Model = { ...$.model, follow: !$.model.follow, heldFocus: null }
       return $.set(next.follow && held !== null ? applyEvent(next, { _tag: 'Focus', focus: held }) : next)
     },
+    LabelsToggled: $ => $.set({ ...$.model, showLabels: !$.model.showLabels }),
     HeldShown: $ => {
       const held = $.model.heldFocus
       return held === null ? $.set($.model) : $.set({ ...applyEvent($.model, { _tag: 'Focus', focus: held }), heldFocus: null })

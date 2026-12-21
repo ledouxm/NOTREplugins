@@ -5,8 +5,8 @@ import { Schema } from 'effect'
 /**
  * The 3D scene panel, as data: one scene drawn live and navigable, with its objects, the selected object's fields, and a
  * Scenes tab that picks a project and lists its `.scene3d` files. Keyed by the file it shows (opened bare, it shows the
- * Scenes tab). No `opensIn` and no rail tab: it opens in the group of the panel in use (owner, 2026-12-21), since a rail
- * tab would sit in the left sidebar and make every scene open there.
+ * Scenes tab). It opens **in the right dock**, like print3d's 3D view (owner, 2026-12-21), unless someone drags it
+ * elsewhere. No `rail`: a rail tab sits in the left sidebar and would make every scene open there.
  */
 export const studioPanel = {
   _tag: 'PanelKind',
@@ -16,6 +16,7 @@ export const studioPanel = {
   description: 'Collaborative 3D scenes: watch one live, move around in it, and edit it with your agents.',
   icon: 'box',
   multiple: true,
+  opensIn: 'right',
   params: ['threadId', 'path', 'project'],
   instanceKey: 'path',
   keywords: '3d scene scene3d collaborative live viewer objects layout room model',
@@ -29,7 +30,7 @@ export const viewSceneCommand = {
   plugin: 'scene3d',
   id: 'page.scene3d.view',
   title: '3D scene…',
-  description: 'Opens a .scene3d file in the 3D scene panel, in the group in use: live, navigable, editable with the agents.',
+  description: 'Opens a .scene3d file in the 3D scene panel, in the right dock: live, navigable, editable with the agents.',
   input: PageCommands.input(
     Schema.Struct({ path: Schema.NonEmptyString, threadId: Schema.optionalKey(Schema.String), project: Schema.optionalKey(Schema.String) }),
   ),
