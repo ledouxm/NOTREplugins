@@ -5,6 +5,7 @@ import { Effect } from 'effect'
 import { Configure, LoadProjects, MoveProject, movedProjects, openingProject, tileMarks, ProjectRailMessage, ProjectRailNoDeps } from '../src/ui/project-rail.ts'
 import { ThreadRow } from '@notrecode/threads/thread-list-helpers'
 import { projectRail } from '../src/ui-metadata.ts'
+import { initialsOf } from '../src/ui/initials.ts'
 
 /**
  * The project rail as data (`discord-layout`'s `ui/project-rail.ts`, owner 2026-12-07): Discord's server column under the left rail's +.
@@ -42,21 +43,24 @@ describe('the project rail', () => {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: true }))
       assert.isFalse(s.model.loaded, 'no tile before the first read: a tile never appears and then moves')
-      s.resolve(
-        LoadProjects,
-        ProjectRailMessage.Loaded({
-          projects: [notrecode, petitPort],
-          marks: { [notrecode.path]: { working: 1, answered: 2 }, [petitPort.path]: { working: 0, answered: 0 } },
-        }),
-      )
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort] }))
       assert.isTrue(s.model.loaded)
-      assert.deepStrictEqual(s.model.marks[notrecode.path], { working: 1, answered: 2 })
       // A page whose address names no project opens on one (owner 2026-12-11): the first, nothing picked on this device yet.
       assert.strictEqual(s.model.current, notrecode.path, "the first project's panel, not every thread")
-      // A thread changed or a turn moved: the marks are read again.
+      // Each tile's counts come as the server pushes them (`threads.countsWatch`), one watch per tile.
+      s.send(ProjectRailMessage.Counted({ project: notrecode.path, marks: { working: 1, answered: 2 } }))
+      s.send(ProjectRailMessage.Counted({ project: petitPort.path, marks: { working: 0, answered: 0 } }))
+      assert.deepStrictEqual(s.model.marks[notrecode.path], { working: 1, answered: 2 })
+      s.send(ProjectRailMessage.Counted({ project: notrecode.path, marks: { working: 0, answered: 3 } }))
+      assert.deepStrictEqual(s.model.marks[notrecode.path], { working: 0, answered: 3 }, 'a newer push replaces the marks')
+      // A project the server cannot count wears no mark, never a zero it did not read.
+      s.send(ProjectRailMessage.Counted({ project: petitPort.path, marks: null }))
+      assert.isUndefined(s.model.marks[petitPort.path])
+      // A thread changed: the projects are read again (a new thread may name a new folder); the marks stay.
       s.send(ProjectRailMessage.Changed())
         .expectExact(LoadProjects.make())
-        .resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort], marks: {} }))
+        .resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort] }))
+      assert.deepStrictEqual(s.model.marks[notrecode.path], { working: 0, answered: 3 })
     }),
   )
 
@@ -64,7 +68,7 @@ describe('the project rail', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: true }))
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort], marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort] }))
       s.send(ProjectRailMessage.Picked({ project: notrecode.path })).emitted(IslandEvents.OpenPanel({ kind: 'threads', params: {} }))
       assert.strictEqual(s.model.current, notrecode.path)
       s.send(ProjectRailMessage.Picked({ project: '' })).emitted(IslandEvents.OpenPanel({ kind: 'threads', params: {} }))
@@ -76,12 +80,12 @@ describe('the project rail', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: true }))
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode], marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode] }))
       s.send(ProjectRailMessage.Added({ path: petitPort.path }))
         .expectExact(LoadProjects.make())
         .emitted(IslandEvents.OpenPanel({ kind: 'threads', params: {} }))
       assert.strictEqual(s.model.current, petitPort.path)
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort], marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort] }))
       assert.strictEqual(s.model.projects.length, 2)
     }),
   )
@@ -90,7 +94,7 @@ describe('the project rail', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: false }))
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort], marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort] }))
       s.send(ProjectRailMessage.Followed({ project: petitPort.path }))
       assert.strictEqual(s.model.current, petitPort.path)
       s.send(ProjectRailMessage.Followed({ project: 'none' }))
@@ -102,12 +106,12 @@ describe('the project rail', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: true }))
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort, rangement], marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort, rangement] }))
       const order = () => s.model.projects.map(project => project.name)
       // The server wrote it: the rail reads the order again.
       const written = () => {
         s.resolve(MoveProject, ProjectRailMessage.Changed())
-        s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: s.model.projects, marks: {} }))
+        s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: s.model.projects }))
       }
 
       s.send(ProjectRailMessage.Hovered({ onto: notrecode.path, half: 'before' }))
@@ -135,14 +139,14 @@ describe('the project rail', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(ProjectRailNoDeps, {})
       s.resolve(Configure, ProjectRailMessage.Configured({ compact: true }))
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort, rangement], marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: [notrecode, petitPort, rangement] }))
       s.send(ProjectRailMessage.Nudged({ path: notrecode.path, step: 1 })).expectExact(MoveProject.make({ path: notrecode.path, before: rangement.path }))
       assert.deepStrictEqual(
         s.model.projects.map(project => project.name),
         ['petit-port', 'notrecode', 'rangement'],
       )
       s.resolve(MoveProject, ProjectRailMessage.Changed())
-      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: s.model.projects, marks: {} }))
+      s.resolve(LoadProjects, ProjectRailMessage.Loaded({ projects: s.model.projects }))
       s.send(ProjectRailMessage.Nudged({ path: rangement.path, step: 1 }))
       assert.deepStrictEqual(
         s.model.projects.map(project => project.name),
@@ -160,10 +164,10 @@ describe('the project rail', () => {
   })
 
   it('a tile wears the project’s initials and the same tone as its rows', () => {
-    assert.strictEqual(ThreadRow.initialsOf('petit-port'), 'PP')
-    assert.strictEqual(ThreadRow.initialsOf('notrecode'), 'NO')
-    assert.strictEqual(ThreadRow.initialsOf('ggwp.cards'), 'GC')
-    assert.strictEqual(ThreadRow.initialsOf(''), '?')
+    assert.strictEqual(initialsOf('petit-port'), 'PP')
+    assert.strictEqual(initialsOf('notrecode'), 'NO')
+    assert.strictEqual(initialsOf('ggwp.cards'), 'GC')
+    assert.strictEqual(initialsOf(''), '?')
     assert.strictEqual(ThreadRow.toneOf('notrecode'), ThreadRow.toneOf('notrecode'))
     assert.include([0, 1, 2], ThreadRow.toneOf('rangement'))
   })

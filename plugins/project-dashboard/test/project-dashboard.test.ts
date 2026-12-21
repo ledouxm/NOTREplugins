@@ -5,7 +5,7 @@ import { contribute } from '@notrecode/kernel/contribution'
 import { makeKernel } from '@notrecode/kernel/kernel'
 import { defineOperation } from '@notrecode/kernel/operation'
 import { definePlugin } from '@notrecode/kernel/plugin'
-import { UiContribution, uiContributions } from '@notrecode/runtime-contracts/ui'
+import { UiContribution, uiContributions } from '@notrecode/runtime-contracts/ui-contribution'
 import { Effect, Layer, Schema } from 'effect'
 import {
   projectDashboardAddLink,

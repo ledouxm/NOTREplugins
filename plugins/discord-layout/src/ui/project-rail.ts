@@ -6,14 +6,14 @@ import { KernelClient } from '@notrecode/web-plugin/client'
 import { CountBadge } from '@notrecode/web-plugin/count-badge'
 import { classes, truncate } from '@notrecode/web-plugin/design'
 import { iconMasks } from '@notrecode/web-plugin/icons'
-import { pageTurns } from '@notrecode/web-plugin/page-sources'
 import { viewer } from '@notrecode/web-plugin/viewer'
 import { Duration, Effect, Schema, Stream } from 'effect'
 import { threadsWatch } from '@notrecode/threads/contracts'
-import { threadsCounts } from '@notrecode/threads/facts'
 import { byPlacement, projectsList, projectsMove } from '@notrecode/threads/projects'
 import { ListUrl } from '@notrecode/threads/list-url'
+import { pickedProjects, threadsCountsWatch } from './list-scope.ts'
 import { ThreadRow } from '@notrecode/threads/thread-list-helpers'
+import { initialsOf } from './initials.ts'
 
 /**
  * The project rail (owner 2026-12-07, after DSH's Discord shell): under the left rail's tools and its +, one tile per
@@ -25,14 +25,12 @@ import { ThreadRow } from '@notrecode/threads/thread-list-helpers'
  * (`ListUrl.pick`, the list's own `p.threads.project`) and shows the list, which then reads as the project's
  * channels (`channel-head.ts`, `archived-row.ts`). On a phone the same projects are rows of the menu (`compact: 'false'`).
  *
- * Reads only `projects.list` and `threads.counts`; the counts are read again when a thread changes or a turn starts or
- * ends, or a read moves the person's place, never on a timer.
+ * Reads `projects.list` (again when a thread changes, which can name a new folder) and one `threads.countsWatch` per
+ * tile (Home's over every project): the server pushes a project's counts after each burst that moves them, never on a
+ * timer, and the rail never counts anything itself.
  */
 
 const ProjectPicker = Component.lazy('ProjectPicker', () => import('@notrecode/threads/project-picker').then(module => module.ProjectPicker))
-
-/** At most this many projects are counted at once: a long list draws its tiles first, its marks as they come. */
-const countConcurrency = 6
 
 const Project = Schema.Struct({ path: Schema.String, name: Schema.String, position: Schema.NullOr(Schema.Number) })
 const Marks = Schema.Struct({ working: Schema.Number, answered: Schema.Number })
@@ -92,7 +90,9 @@ export const movedProjects = <P extends { readonly path: string }>(projects: Rea
 export const ProjectRailMessage = UiSchema.TaggedEnum({
   Configured: { compact: Schema.Boolean },
   Changed: {},
-  Loaded: { projects: Schema.Array(Project), marks: Schema.Record(Schema.String, Marks) },
+  Loaded: { projects: Schema.Array(Project) },
+  /** A tile's counts as the server pushed them (`threads.countsWatch`); `null` when it cannot count that project. */
+  Counted: { project: Schema.String, marks: Schema.NullOr(Marks) },
   Failed: { message: Schema.String },
   /** The list's project changed elsewhere (its picker, Back): the pill follows. */
   Followed: { project: Schema.String },
@@ -118,33 +118,36 @@ export class Configure extends Command.Service<Configure>()('discord-layout/rail
   )
 }
 
-/** The known projects, by name, and each one's running and answered threads. A newer read cancels an older one. */
+/** The known projects, in the rail's order. A newer read cancels an older one; the marks come from `watchMarks`. */
 export class LoadProjects extends Command.Service<LoadProjects>()('discord-layout/rail/Load', { args: {}, success: ProjectRailMessage, mode: 'switch' }) {
   static readonly layer = this.toLayer(
     Effect.map(
       KernelClient,
       client => () =>
-        Effect.gen(function* () {
-          const { projects } = yield* client.invoke(projectsList, {})
+        client.invoke(projectsList, {}).pipe(
           // A stable order (Discord keeps a server where it was): where the person dragged it, else by name, never by
           // last use, so a tile never jumps.
-          const ordered = projects.map(project => ({ path: project.path, name: project.name, position: project.position })).toSorted(byPlacement)
-          // `''` is Home: every thread, its pill and badge over every project.
-          const counted = yield* Effect.forEach(
-            [{ path: '' }, ...ordered],
-            project =>
-              client.invoke(threadsCounts, project.path === '' ? {} : { project: project.path }).pipe(
-                Effect.map(counts => [project.path, { working: counts.working, answered: counts.answered }] as const),
-                // A project the server cannot count wears no mark, never a zero it did not read.
-                Effect.orElseSucceed(() => [project.path, { working: 0, answered: 0 }] as const),
-              ),
-            { concurrency: countConcurrency },
-          )
-          return ProjectRailMessage.Loaded({ projects: ordered, marks: Object.fromEntries(counted) })
-        }).pipe(Effect.catch(error => Effect.succeed(ProjectRailMessage.Failed({ message: String(error) })))),
+          Effect.map(({ projects }) =>
+            ProjectRailMessage.Loaded({
+              projects: projects.map(project => ({ path: project.path, name: project.name, position: project.position })).toSorted(byPlacement),
+            }),
+          ),
+          Effect.catch(error => Effect.succeed(ProjectRailMessage.Failed({ message: String(error) }))),
+        ),
     ),
   )
 }
+
+/**
+ * One tile's running and answered threads (`''` is Home: every thread), pushed by the server after each burst of
+ * changes that moves them (`threads.countsWatch`, shared by every viewer with the same input). A project the server
+ * cannot count wears no mark, never a zero it did not read.
+ */
+export const watchMarks = (project: string) =>
+  Stream.unwrap(KernelClient.use(client => Effect.succeed(client.stream(threadsCountsWatch, project === '' ? {} : { project })))).pipe(
+    Stream.map(counts => ProjectRailMessage.Counted({ project, marks: { working: counts.working, answered: counts.answered } })),
+    Stream.catchCause(() => Stream.make(ProjectRailMessage.Counted({ project, marks: null }))),
+  )
 
 /** A dragged tile's new place, for every device; the rail reads the order again either way. */
 export class MoveProject extends Command.Service<MoveProject>()('project-rail/Move', {
@@ -164,18 +167,10 @@ export class MoveProject extends Command.Service<MoveProject>()('project-rail/Mo
   )
 }
 
-/** A thread made, moved, archived or read anywhere, or a turn starting or ending: the marks may have changed. */
+/** A thread made or moved anywhere may name a folder the rail does not know yet: the projects are read again. */
 const changes = Stream.unwrap(KernelClient.use(client => Effect.succeed(client.stream(threadsWatch, {})))).pipe(
   Stream.filter(event => event._tag !== 'Snapshot'),
-  Stream.map(() => undefined),
-  Stream.merge(
-    pageTurns.steps.pipe(
-      Stream.map(step => `${step.threadId}:${step.state ?? ''}`),
-      Stream.changes,
-      Stream.map(() => undefined),
-    ),
-  ),
-  // A burst of steps (a turn's first ones, a batch archive) reads the counts once.
+  // A burst (a batch archive, a handful of new threads) reads the projects once.
   Stream.debounce(Duration.millis(400)),
   Stream.map(() => ProjectRailMessage.Changed()),
   Stream.catchCause(() => Stream.empty),
@@ -333,23 +328,33 @@ const Model = Schema.Struct({
 
 const Def = Html.component({ name: 'ProjectRail', model: Model, message: ProjectRailMessage, events: IslandEvents })
 
-/** The list's project: a project path, or `''` for Home (the picker's No project reads as Home here). */
-const followed = (project: string) => (project.startsWith('/') ? project : '')
+/**
+ * The list's project: its one picked project path, or `''` for Home (every project, several picked in the list's View
+ * menu, or the picker's No project).
+ */
+export const followed = (project: string) => {
+  const projects = pickedProjects(project)
+  return projects.length === 1 && projects[0]?.startsWith('/') === true ? projects[0] : ''
+}
 
 export const ProjectRailNoDeps = Def.make({
   init: $ =>
     $.set({ compact: null, projects: [], marks: {}, current: followed(ListUrl.read().project), loaded: false, over: null, error: '' })
       .run(Configure.make())
       .run(LoadProjects.make()),
-  subscriptions: () => [
+  subscriptions: $ => [
     Subscription.make('changes', changes),
     Subscription.make('url', ListUrl.changes.pipe(Stream.map(() => ProjectRailMessage.Followed({ project: ListUrl.read().project })))),
+    // One watch per tile, Home first; a project removed from the list closes its own.
+    ...($.model.loaded ? ['', ...$.model.projects.map(project => project.path)] : []).map(project =>
+      Subscription.make(`marks:${project}`, project, watchMarks),
+    ),
   ],
   update: {
     Configured: ($, { compact }) => $.evolve({ compact }),
     Changed: $ => $.run(LoadProjects.make()),
-    Loaded: ($, { projects, marks }) => {
-      const next = $.evolve({ projects, marks, loaded: true, error: '' })
+    Loaded: ($, { projects }) => {
+      const next = $.evolve({ projects, loaded: true, error: '' })
       if (opened || $.model.loaded) return next
       opened = true
       if (ListUrl.read().project !== '') return next
@@ -357,6 +362,10 @@ export const ProjectRailNoDeps = Def.make({
       if (project === '') return next
       ListUrl.pick({ project })
       return next.evolve({ current: project })
+    },
+    Counted: ($, { project, marks }) => {
+      const { [project]: _, ...others } = $.model.marks
+      return $.evolve({ marks: marks === null ? others : { ...others, [project]: marks } })
     },
     Failed: ($, { message }) => $.evolve({ loaded: true, error: message }),
     Followed: ($, { project }) => {
@@ -440,7 +449,7 @@ export const ProjectRailNoDeps = Def.make({
                 h.span
                   .class(classes(styles.rowAvatar, tones[ThreadRow.toneOf(project.name)]))
                   .attr('aria-hidden', 'true')
-                  .children(ThreadRow.initialsOf(project.name)),
+                  .children(initialsOf(project.name)),
                 h.span.class(classes(styles.rowName, truncate)).children(project.name),
                 marks !== undefined && marks.answered > 0
                   ? h.span.class(CountBadge.pill).attr('data-tone', 'danger').attr('data-project-answered', '').children(CountBadge.text(marks.answered))
@@ -541,7 +550,7 @@ export const ProjectRailNoDeps = Def.make({
             marks,
             movable: true,
             tone: tones[ThreadRow.toneOf(project.name)],
-            face: h.span.attr('aria-hidden', 'true').children(ThreadRow.initialsOf(project.name)),
+            face: h.span.attr('aria-hidden', 'true').children(initialsOf(project.name)),
             onPick: ProjectRailMessage.Picked({ project: project.path }),
           })
         }),

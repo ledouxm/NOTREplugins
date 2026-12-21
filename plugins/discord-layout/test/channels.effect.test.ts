@@ -4,7 +4,7 @@ import { assert, describe, it } from '@effect/vitest'
 import { ListUrl } from '@notrecode/threads/list-url'
 import { IslandEvents } from '@notrecode/web-plugin'
 import { Effect } from 'effect'
-import { ChannelMessage, ConfigureChannel, CountChannel } from '../src/ui/channel.ts'
+import { ChannelMessage, ConfigureChannel } from '../src/ui/channel.ts'
 import { ArchivedRowNoDeps } from '../src/ui/archived-row.ts'
 import { ChannelHeadNoDeps } from '../src/ui/channel-head.ts'
 import { archivedRow, channelHead, discordLayoutEntries } from '../src/ui-metadata.ts'
@@ -15,7 +15,7 @@ import { archivedRow, channelHead, discordLayoutEntries } from '../src/ui-metada
  */
 
 const notrecode = '/h/dev/notrecode'
-const counts = { all: 5, archived: 2, pinned: 0, done: 1, unread: 3, answered: 0, working: 1, attention: 0, sections: { 'needs-you': 0, pinned: 0, active: 1, failed: 0, idle: 3, done: 1 } }
+const counts = { all: 5, archived: 2, pinned: 0, done: 1, unread: 3, answered: 0, working: 1, attention: 0, settleAfter: 0, sections: { 'needs-you': 0, pinned: 0, active: 1, failed: 0, idle: 3, done: 1 }, activeSubagents: [] }
 
 describe('the Discord layout', () => {
   it('fills the rail, the head and the foot the shell and the list leave for it, from its prebuilt islands', () => {
@@ -34,9 +34,6 @@ describe('the Discord layout', () => {
       s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: '' })).emitted(IslandEvents.TitleChanged({ title: '' }))
       assert.strictEqual(s.model.project, '')
       assert.isNull(s.model.counts)
-      // A change anywhere reads nothing either: there is no project to count.
-      s.send(ChannelMessage.Changed())
-      assert.isNull(s.model.counts)
     }),
   )
 
@@ -46,8 +43,8 @@ describe('the Discord layout', () => {
       // The list's tab reads the project's name: the Threads panel is the project's own (owner 2026-12-11).
       s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: notrecode }))
         .emitted(IslandEvents.TitleChanged({ title: 'notrecode' }))
-        .expectExact(CountChannel.make({ project: notrecode }))
-      s.resolve(CountChannel, ChannelMessage.Counted({ counts }))
+      // Its counts come as the server pushes them (`threads.countsWatch`).
+      s.send(ChannelMessage.Counted({ counts }))
       assert.deepStrictEqual(s.model.counts, counts)
       s.send(ChannelMessage.Chose({ filter: 'unread' }))
       assert.strictEqual(s.model.filter, 'unread')
@@ -64,8 +61,8 @@ describe('the Discord layout', () => {
       // The list's tab reads the project's name: the Threads panel is the project's own (owner 2026-12-11).
       s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: notrecode }))
         .emitted(IslandEvents.TitleChanged({ title: 'notrecode' }))
-        .expectExact(CountChannel.make({ project: notrecode }))
-      s.resolve(CountChannel, ChannelMessage.Counted({ counts }))
+      // Its counts come as the server pushes them (`threads.countsWatch`).
+      s.send(ChannelMessage.Counted({ counts }))
       ListUrl.pick({ project: notrecode })
       s.send(ChannelMessage.Cleared())
       assert.strictEqual(ListUrl.read().project, '')
@@ -76,12 +73,12 @@ describe('the Discord layout', () => {
   it.effect('the Archived row opens the archived threads and leads back from them', () =>
     Effect.gen(function* () {
       const s = yield* Story.make(ArchivedRowNoDeps, {})
-      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: notrecode })).expectExact(CountChannel.make({ project: notrecode }))
-      s.resolve(CountChannel, ChannelMessage.Counted({ counts }))
+      s.resolve(ConfigureChannel, ChannelMessage.Configured({ project: notrecode }))
+      s.send(ChannelMessage.Counted({ counts }))
       s.send(ChannelMessage.Chose({ filter: 'archived' }))
       assert.strictEqual(ListUrl.read().filter, 'archived')
-      s.send(ChannelMessage.Chose({ filter: 'all' }))
-      assert.strictEqual(ListUrl.read().filter, 'all')
+      s.send(ChannelMessage.Chose({ filter: '' }))
+      assert.strictEqual(ListUrl.read().filter, '', 'Back to threads: every unarchived thread')
     }),
   )
 })

@@ -3,6 +3,7 @@ import { type IslandModule, IslandEvents } from '@notrecode/web-plugin'
 import { classes } from '@notrecode/web-plugin/design'
 import { iconMasks } from '@notrecode/web-plugin/icons'
 import { ChannelMessage, isChannelProject, makeChannelView } from './channel.ts'
+import { sameStates } from './list-scope.ts'
 
 /**
  * Discord's "Archived threads" at the foot of a forum (`threads.list-foot`, owner 2026-12-07): under a picked project's
@@ -50,12 +51,12 @@ const styles = {
 
 const archivedRow = makeChannelView((h, model) => {
   if (model.project === null || !isChannelProject(model.project)) return h.span.attr('hidden', '')
-  const archived = model.filter === 'archived'
+  const archived = sameStates(model.filter, 'archived')
   return h.button
     .attr('type', 'button')
     .attr('id', 'thread-archived-row')
     .class(styles.row)
-    .on('click', ChannelMessage.Chose({ filter: archived ? 'all' : 'archived' }))
+    .on('click', ChannelMessage.Chose({ filter: archived ? '' : 'archived' }))
     .children(
       ...(archived
         ? [h.span.class(classes(iconMasks.arrowLeft, styles.icon)).attr('aria-hidden', 'true'), h.span.class(styles.grow).children('Back to threads')]

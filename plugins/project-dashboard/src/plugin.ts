@@ -5,7 +5,8 @@ import { whenLoaded } from '@notrecode/kernel/when-loaded'
 import { exposeTools } from '@notrecode/runtime-contracts/exposure'
 import { migrate } from '@notrecode/storage'
 import { serveUiFolder } from '@notrecode/runtime-contracts/ui-host'
-import { contributeUi, UiContribution } from '@notrecode/runtime-contracts/ui'
+import { contributeUi } from '@notrecode/runtime-contracts/ui'
+import { UiContribution } from '@notrecode/runtime-contracts/ui-contribution'
 import { Clock, Effect, Option, Schema } from 'effect'
 import {
   type Dashboard,

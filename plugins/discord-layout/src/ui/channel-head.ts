@@ -4,9 +4,10 @@ import { buttonClasses } from '@notrecode/web-plugin/button-classes'
 import { classes, truncate } from '@notrecode/web-plugin/design'
 import { iconMasks } from '@notrecode/web-plugin/icons'
 import { viewer } from '@notrecode/web-plugin/viewer'
-import type { ThreadFilter } from '@notrecode/threads/list-url'
 import { ThreadRow } from '@notrecode/threads/thread-list-helpers'
+import { initialsOf } from './initials.ts'
 import { ChannelMessage, type ChannelView, isChannelProject, makeChannelView } from './channel.ts'
+import { sameStates } from './list-scope.ts'
 import { ProjectPins } from './project-pins.ts'
 
 /**
@@ -85,8 +86,9 @@ const tones = [styles.toneAccent, styles.toneSuccess, styles.toneWarning] as con
 const headView: ChannelView = (h, model) => {
   if (model.project === null || !isChannelProject(model.project)) return h.span.attr('hidden', '')
   const name = ThreadRow.projectLabel(model.project)
-  const presets: ReadonlyArray<{ readonly value: ThreadFilter; readonly label: string; readonly count: number | null }> = [
-    { value: 'all', label: 'All', count: null },
+  // A chip is one Show state alone (`''`: every unarchived thread); several ticked in the list's View menu check none.
+  const presets: ReadonlyArray<{ readonly value: '' | 'working' | 'unread' | 'done'; readonly label: string; readonly count: number | null }> = [
+    { value: '', label: 'All', count: null },
     { value: 'working', label: 'Working', count: model.counts?.working ?? null },
     { value: 'unread', label: 'Unread', count: model.counts?.unread ?? null },
     { value: 'done', label: 'Done', count: model.counts?.done ?? null },
@@ -100,7 +102,7 @@ const headView: ChannelView = (h, model) => {
         h.span
           .class(classes(styles.serverAvatar, tones[ThreadRow.toneOf(name)]))
           .attr('aria-hidden', 'true')
-          .children(ThreadRow.initialsOf(name)),
+          .children(initialsOf(name)),
         h.h2.class(classes(styles.serverName, truncate)).children(name),
         h.button
           .attr('type', 'button')
@@ -139,11 +141,11 @@ const headView: ChannelView = (h, model) => {
       .children(
         ...presets.map(preset =>
           h.button
-            .key(preset.value)
+            .key(preset.value === '' ? 'all' : preset.value)
             .attr('type', 'button')
             .attr('role', 'radio')
-            .attr('aria-checked', String(model.filter === preset.value))
-            .attr('data-thread-chip', preset.value)
+            .attr('aria-checked', String(sameStates(model.filter, preset.value)))
+            .attr('data-thread-chip', preset.value === '' ? 'all' : preset.value)
             .class(styles.chip)
             .on('click', ChannelMessage.Chose({ filter: preset.value }))
             .children(preset.label, preset.count === null || preset.count === 0 ? null : h.span.class(styles.chipCount).children(String(preset.count))),
