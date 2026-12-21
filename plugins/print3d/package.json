@@ -7,7 +7,9 @@
   "type": "module",
   "exports": {
     ".": "./print3d.plugin.ts",
-    "./contracts": "./src/contracts.ts"
+    "./contracts": "./src/contracts.ts",
+    "./mesh": "./src/mesh.ts",
+    "./plate": "./src/plate.ts"
   },
   "dependencies": {
     "notrecode-plugin-printers": "workspace:*",

@@ -358,6 +358,55 @@ export const print3dSlice = defineOperation({
   error: Print3dSliceRefused,
 })
 
+/** One model file to put on a plate, and how many copies of it. */
+export const PlateItem = Schema.Struct({
+  path: ModelPath,
+  copies: Schema.optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 200 })).annotate({ description: 'Default 1.' })),
+})
+
+export const PlatePlaced = Schema.Struct({
+  name: Schema.String,
+  /** The model file it comes from. */
+  source: Schema.String,
+  /** The centre of its footprint on the bed, in millimetres. */
+  x: Schema.Number,
+  y: Schema.Number,
+  /** Turned a quarter around Z because only that way fits the bed. */
+  turned: Schema.Boolean,
+})
+
+export const PlateOutcome = Schema.Struct({
+  /** One 3MF per bed the parts need, in order. */
+  plates: Schema.Array(Schema.Struct({ path: Schema.String, name: Schema.String, parts: Schema.Array(PlatePlaced) })),
+  /** The bed laid out on: the stored printer's, or 256 × 256 when OrcaSlicer is not installed. */
+  bed: Schema.Struct({ min: Schema.Tuple([Schema.Number, Schema.Number]), max: Schema.Tuple([Schema.Number, Schema.Number]), printer: Schema.NullOr(Schema.String) }),
+  /** Parts whose footprint fits the bed no way: left out. */
+  tooBig: Schema.Array(Schema.Struct({ name: Schema.String, width: Schema.Number, depth: Schema.Number })),
+})
+export type PlateOutcome = typeof PlateOutcome.Type
+
+/**
+ * Lays several model files out on the print bed and writes the plate as a 3MF: what a person selecting parts of an
+ * assembly sends to print. A mutation (it writes files); it slices and prints nothing.
+ */
+export const print3dPlate = defineOperation({
+  id: 'print3d.plate',
+  kind: 'mutation',
+  description:
+    'Lays several model files (each with a number of copies) out side by side on the stored printer’s bed and writes the plate as a 3MF, full resolution, every part standing where the layout put it, so a slice keeps that placement; parts that need more than one bed go on `<name>-2.3mf` and on. Written into `folder` when given, else beside the first model when the workspace holds it, else in the workspace’s `.tmp/print3d/`. Answers each plate’s path and what is on it; open one with `notre page print3d.view path=<path>`, slice it with print3d.slice. Runs only when the user asked for a plate; it never slices or prints.',
+  input: Schema.Struct({
+    items: Schema.NonEmptyArray(PlateItem),
+    thread: ThreadField,
+    name: Schema.optionalKey(
+      Schema.String.check(Schema.isPattern(/^[^/\\]{1,80}$/u)).annotate({ description: 'The plate’s file name without extension. Default `plate`.' }),
+    ),
+    folder: Schema.optionalKey(Schema.String.annotate({ description: 'Where to write the plates, in the workspace.' })),
+    gap: Schema.optionalKey(Schema.Number.check(Schema.isBetween({ minimum: 0, maximum: 50 })).annotate({ description: 'Millimetres between parts. Default 6.' })),
+  }),
+  output: PlateOutcome,
+  error: Print3dFileRefused,
+})
+
 /**
  * Reads a sliced `.gcode.3mf` back: its extrusion paths by feature and layer, its filaments with their grams, the time
  * and layers OrcaSlicer estimated, the key settings of its config block and its warnings. Read-only.

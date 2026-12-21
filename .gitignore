@@ -2,3 +2,4 @@ node_modules/
 # Which notrecode checkout the links point at (a symlink, see README): each machine sets its own.
 /.notrecode-checkout
 .runtime/
+.tmp/

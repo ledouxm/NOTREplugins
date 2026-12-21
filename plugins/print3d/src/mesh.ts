@@ -61,8 +61,11 @@ const formatOf = (name: string): 'stl' | '3mf' | 'obj' | undefined => {
   return extension === 'stl' || extension === '3mf' || extension === 'obj' ? extension : undefined
 }
 
-/** Reads a model file: the format comes from its name, never from its bytes. */
-const parseModel = async (input: { readonly name: string; readonly bytes: Uint8Array }): Promise<ParsedModel> => {
+/** The parts of a model file as it holds them, every triangle kept: what a print plate is written from. */
+const rawModel = async (input: {
+  readonly name: string
+  readonly bytes: Uint8Array
+}): Promise<{ readonly format: 'stl' | '3mf' | 'obj'; readonly raw: ReadonlyArray<RawPart> }> => {
   if (input.bytes.length === 0) throw new MeshUnreadable('empty', `${input.name} is empty`)
   if (input.bytes.length > maxModelBytes) throw new MeshUnreadable('too-large', `${input.name} is larger than ${maxModelBytes} bytes`)
   const format = formatOf(input.name)
@@ -75,6 +78,12 @@ const parseModel = async (input: { readonly name: string; readonly bytes: Uint8A
         ? objParts(input.bytes)
         : await threeMfParts(input.bytes)
   if (raw.every(part => part.triangles === 0)) throw new MeshUnreadable('corrupt', `${input.name} holds no triangle`)
+  return { format, raw }
+}
+
+/** Reads a model file: the format comes from its name, never from its bytes. */
+const parseModel = async (input: { readonly name: string; readonly bytes: Uint8Array }): Promise<ParsedModel> => {
+  const { format, raw } = await rawModel(input)
   const parts = raw.map(clean)
   return {
     format,
@@ -390,6 +399,16 @@ export class Mesh {
   /** Reads a model file: the format comes from its name, never from its bytes. */
   static async parse(input: { readonly name: string; readonly bytes: Uint8Array }): Promise<ParsedModel> {
     return parseModel(input)
+  }
+
+  /**
+   * The parts of a model file with every triangle, not thinned for drawing: what `print3d.plate` lays out and writes
+   * again, so the slicer gets the whole mesh.
+   */
+  static async raw(input: { readonly name: string; readonly bytes: Uint8Array }): Promise<
+    ReadonlyArray<{ readonly name: string; readonly filament: number; readonly corners: ArrayLike<number>; readonly triangles: number }>
+  > {
+    return (await rawModel(input)).raw
   }
 
   /**

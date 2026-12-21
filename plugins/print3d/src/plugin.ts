@@ -22,7 +22,9 @@ import {
   type SliceFilament,
   type SliceOutcome,
   type SliceView,
+  type PlateOutcome,
   print3dConfigure,
+  print3dPlate,
   print3dFiles,
   print3dModels,
   print3dSetup,
@@ -30,6 +32,7 @@ import {
   print3dSliceView,
 } from './contracts.ts'
 import { Mesh, MeshUnreadable, maxModelBytes } from './mesh.ts'
+import { packPlates, plateThreeMf, type PlateInput } from './plate.ts'
 import { Orca, type OrcaInstall, type PresetEntry, type PresetTree } from './orca.ts'
 import { type PresetFile, Presets, type PresetValues } from './presets.ts'
 import { SliceReader } from './slice-view.ts'
@@ -156,7 +159,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
   definePlugin({
     id: 'print3d',
     version: '0.2.0',
-    operations: [print3dModels, print3dFiles, print3dSetup, print3dConfigure, print3dSlice, print3dSliceView],
+    operations: [print3dModels, print3dFiles, print3dSetup, print3dConfigure, print3dSlice, print3dSliceView, print3dPlate],
     setup: Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem
       const path = yield* Path.Path
@@ -688,6 +691,73 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
         }
       })
 
+      /** The bed a plate is laid out on: the stored printer's, else an X1's 256 × 256. */
+      const plateBed = Effect.gen(function* () {
+        const fallback = { min: [0, 0] as const, max: [256, 256] as const, printer: null }
+        const snapshot = yield* presetsNow
+        if (snapshot.kind === 'missing') return fallback
+        const stored = yield* current.pipe(
+          Effect.map(now => now.setup),
+          Effect.orElseSucceed(() => emptySetup),
+        )
+        const chosen = choose(snapshot, stored)
+        if (chosen === undefined) return fallback
+        const bed = bedOfPrinter(snapshot, chosen.printer.id)
+        return bed === null ? fallback : { min: bed.min, max: bed.max, printer: chosen.printer.name }
+      })
+
+      const makePlate = Effect.fn('print3d plate')(function* (input: typeof print3dPlate.input.Type): Effect.fn.Return<PlateOutcome, Print3dFileRefused, Kernel> {
+        const inputs: Array<PlateInput & { readonly source: string }> = []
+        for (const item of input.items) {
+          const { absolute, bytes } = yield* readBytes(item.path)
+          const parts = yield* Effect.tryPromise({ try: () => Mesh.raw({ name: path.basename(absolute), bytes }), catch: error => unreadable(absolute, error) })
+          // A file is laid out whole, its parts where the file put them relative to each other.
+          const corners = new Float32Array(parts.reduce((total, part) => total + part.corners.length, 0))
+          let at = 0
+          for (const part of parts) {
+            corners.set(part.corners, at)
+            at += part.corners.length
+          }
+          const name = path.basename(absolute).replace(/\.[^.]+$/u, '').replace(/-print$/u, '')
+          inputs.push({ name, corners, copies: item.copies ?? 1, source: absolute })
+        }
+        const bed = yield* plateBed
+        const packed = packPlates(inputs, bed, input.gap === undefined ? {} : { gap: input.gap })
+        const first = inputs[0]?.source ?? '.'
+        const name = input.name ?? 'plate'
+        const folder = yield* (input.folder === undefined ? resolve(path.dirname(first), 'write') : resolve(input.folder, 'write')).pipe(
+          Effect.catch(error =>
+            input.folder === undefined ? resolve(path.join('.tmp', 'print3d'), 'write') : Effect.fail(error),
+          ),
+          Effect.mapError(error => refused(input.folder ?? first, error)),
+        )
+        yield* fs.makeDirectory(folder.absolute, { recursive: true }).pipe(Effect.mapError(error => refused(folder.absolute, error)))
+        const plates: Array<PlateOutcome['plates'][number]> = []
+        for (const [index, plate] of packed.plates.entries()) {
+          const file = packed.plates.length === 1 ? `${name}.3mf` : `${name}-${index + 1}.3mf`
+          const target = path.join(folder.absolute, file)
+          const bytes = plateThreeMf(plate, packed.shapes, `${name} ${index + 1}/${packed.plates.length}`)
+          const temporary = `${target}.tmp`
+          yield* fs.writeFile(temporary, bytes).pipe(
+            Effect.flatMap(() => fs.rename(temporary, target)),
+            Effect.mapError(error => refused(target, error)),
+          )
+          plates.push({
+            path: target,
+            name: file,
+            parts: plate.placements.map(placement => ({
+              name: placement.name,
+              source: inputs[placement.index]?.source ?? '',
+              x: Math.round(placement.x * 10) / 10,
+              y: Math.round(placement.y * 10) / 10,
+              turned: placement.turned,
+            })),
+          })
+        }
+        yield* Effect.annotateCurrentSpan({ 'print3d.plates': plates.length, 'print3d.items': inputs.length })
+        return { plates, bed: { min: [bed.min[0], bed.min[1]], max: [bed.max[0], bed.max[1]], printer: bed.printer }, tooBig: packed.tooBig }
+      })
+
       const ui = options.uiRoot === undefined ? [] : [yield* serveUiFolder({ plugin: 'print3d', root: options.uiRoot })]
       return [
         ...ui,
@@ -698,6 +768,7 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
         contribute(print3dConfigure).impl({ name: 'stored', strength: 'default', run: input => configure(input) }),
         contribute(print3dSlice).impl({ name: 'orca', strength: 'default', run: input => inThread(input.thread, runSlice(input)) }),
         contribute(print3dSliceView).impl({ name: 'reader', strength: 'default', run: input => inThread(input.thread, readSlice(input)) }),
+        contribute(print3dPlate).impl({ name: 'shelf', strength: 'default', run: input => inThread(input.thread, makePlate(input)) }),
         ...(options.expose === false
           ? []
           : [
@@ -763,6 +834,20 @@ export const print3dPlugin = (options: Print3dPluginOptions = {}) =>
                           { each: 'filaments', lines: ['  filament {index}: [[{material} ]][[{colour} ]][[{grams} g]]'] },
                           '{output}',
                           { status: 'open it: notre page print3d.view path={output}' },
+                        ],
+                      },
+                    },
+                    {
+                      _tag: 'Tool',
+                      operation: print3dPlate.id,
+                      title: 'Lay models out on a print plate',
+                      cli: { capabilities: [] },
+                      render: {
+                        _tag: 'Text',
+                        lines: [
+                          { each: 'plates', lines: ['{path} — {parts|count} part(s)'] },
+                          { each: 'tooBig', lines: [{ status: 'too big for the bed: {name}' }] },
+                          { status: 'open one: notre page print3d.view path=<path>' },
                         ],
                       },
                     },
