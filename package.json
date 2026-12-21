@@ -1,5 +1,5 @@
 {
-  "name": "notrecode-plugins",
+  "name": "notre-plugins",
   "private": true,
   "type": "module",
   "description": "This installation's own notrecode plugins, kept outside notrecode: printers first.",

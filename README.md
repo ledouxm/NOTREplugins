@@ -1,4 +1,4 @@
-# notrecode-plugins
+# NOTREplugins
 
 This installation's own [notrecode](https://github.com/astahmer/notrecode) plugins, kept outside notrecode so that notrecode's
 changes can go upstream on their own and these plugins evolve at their own pace.
@@ -33,7 +33,7 @@ plugin, so a plugin folder never holds a `node_modules` of its own (`autoInstall
 The dev dependencies are links into a notrecode checkout, through one symlink each machine sets:
 
 ```sh
-ln -s ../maocode .notrecode-checkout     # the checkout NOTREcode runs from
+ln -s ../notrecode .notrecode-checkout   # the notrecode checkout this machine runs, wherever it is
 pnpm install
 node --run build                       # the web views into plugins/*/ui/
 node --run test
@@ -45,7 +45,7 @@ node --run typecheck
 Point notrecode at the plugin folder and let it follow imports:
 
 ```sh
-notre config set plugins.directories '["/home/martin/projects/maocode-plugins/plugins/printers", "/home/martin/projects/maocode-plugins/plugins/print3d", "/home/martin/projects/maocode-plugins/plugins/project-dashboard", "/home/martin/projects/maocode-plugins/plugins/discord-layout", "/home/martin/projects/maocode-plugins/plugins/scene3d", "/home/martin/projects/maocode-plugins/plugins/tab-keys"]'
+notre config set plugins.directories "$(printf '"%s",' "$PWD"/plugins/*/ | sed 's|/"|"|g; s|^|[|; s|,$|]|')"
 notre config set plugins.imports closure
 node --run dev                         # rebuilds the views on every save
 ```
@@ -57,5 +57,5 @@ has the details.
 
 ## Install elsewhere
 
-Once this repository is on GitHub: `notre plugins install github:<owner>/notrecode-plugins#<ref> --path plugins/printers
+`notre plugins install github:ledouxm/NOTREplugins#main --path plugins/printers
 --grant trusted` (the plugin runs processes and opens sockets, so it runs in-process).
