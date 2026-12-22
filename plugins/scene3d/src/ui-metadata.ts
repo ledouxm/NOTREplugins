@@ -16,7 +16,6 @@ export const studioPanel = {
   description: 'Collaborative 3D scenes: watch one live, move around in it, and edit it with your agents.',
   icon: 'box',
   multiple: true,
-  workSurface: true,
   params: ['threadId', 'path', 'project'],
   instanceKey: 'path',
   keywords: '3d scene scene3d collaborative live viewer objects layout room model',

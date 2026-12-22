@@ -1,5 +1,5 @@
 import type { KernelClient } from '@notrecode/web-plugin/client'
-import { Download } from '@notrecode/web-plugin/download'
+import { Download } from './download.ts'
 import { Effect } from 'effect'
 import { print3dPlate } from 'notrecode-plugin-print3d/contracts'
 import { zipStored } from 'notrecode-plugin-print3d/plate'

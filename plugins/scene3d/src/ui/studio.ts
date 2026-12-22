@@ -5,7 +5,7 @@ import { IslandEvents, type IslandModule, IslandInstance, IslandParams } from '@
 import { buttonClasses } from '@notrecode/web-plugin/button-classes'
 import { KernelClient } from '@notrecode/web-plugin/client'
 import { copyText } from '@notrecode/web-plugin/clipboard'
-import { Download } from '@notrecode/web-plugin/download'
+import { Download } from './download.ts'
 import { describeError } from '@notrecode/web-plugin/errors'
 import { PanelParts } from '@notrecode/web-plugin/panel'
 import { SelectField } from '@notrecode/web-plugin/select-field'
