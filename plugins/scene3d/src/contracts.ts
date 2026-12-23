@@ -601,7 +601,9 @@ export const scene3dSelection = defineOperation({
   error: Scene3dRefused,
 })
 
+export const InventoryScene = Schema.Struct({ project: Schema.NonEmptyString, path: Schema.NonEmptyString })
 export const InventoryItem = Schema.Struct({
+  scene: Schema.optionalKey(InventoryScene),
   web: Schema.String,
   name: Schema.String, quantity: Schema.NullOr(Schema.Number), status: Schema.String,
   location: Schema.String, code: Schema.NullOr(Schema.String), photo: Schema.NullOr(Schema.String),

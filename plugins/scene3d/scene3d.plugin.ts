@@ -1,6 +1,7 @@
 import { definePlugin } from '@notrecode/kernel/plugin'
 import { PluginControl } from '@notrecode/runtime-contracts/services'
 import { Effect, Option, Path, Schema } from 'effect'
+import { InventoryScene } from './src/contracts.ts'
 import { scene3dPlugin } from './src/plugin.ts'
 
 /**
@@ -18,6 +19,7 @@ const origin = Schema.String.check(Schema.makeFilter(value => {
 }))
 export const configSchema = Schema.Struct({
   inventory: Schema.optionalKey(Schema.Struct({
+    scene: Schema.optionalKey(InventoryScene),
     api: origin.annotate({ description: 'Inventory HTTP(S) origin reachable from the server.' }),
     web: origin.annotate({ description: 'Atelier HTTP(S) origin reachable from the browser.' }),
   })),

@@ -54,7 +54,7 @@ Creating print plates requires the Print3D plugin. The release includes the mesh
 ## Atelier inventory
 
 Inventory cards are off by default. To enable them, configure a compatible inventory service.
-Use origins without credentials, paths or query strings. Only the web origin is sent to the browser.
+Use origins without credentials, paths or query strings. The browser receives the web origin and the optional scene location.
 
 ```sh
 notre plugins configure scene3d '{"inventory":{"api":"http://127.0.0.1:4380","web":"https://atelier.example.org"}}'
@@ -72,6 +72,12 @@ over the planned destination. An unconfirmed address is marked as planned. Use o
 recognizes #numbers in the ID column of tables with French material and location headings, and at the start
 of list items under inventory headings. This applies only to the page view of messages.list and messages.watch.
 The original transcript, tool output and ordinary ticket numbers stay unchanged.
+To open a local scene directly from the card, add `"scene":{"project":"/absolute/known/project","path":"atelier.scene3d"}`
+inside `inventory`. The button uses the numeric `data.inventoryId` on a model first, then an object ID equal to
+the current address or a matching `data.code`. Set `data.inventoryView` on the object or a parent to the label
+of a saved view facing it. The card calls `scene3d.show` (shared with other viewers of the scene) then opens
+the panel. Unmapped locations are reported on the card. Without a configured scene the web link stays available.
+
 For objects in a file-backed scene, use `scene3d.show` with that file's path and the object ids in `focus`.
 
 ## Assemblies

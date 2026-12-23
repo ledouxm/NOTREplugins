@@ -19,6 +19,7 @@ import {
   type Scene,
   type SceneEvent,
   type SceneFile,
+  type InventoryItem,
   type SceneFocus,
   type SceneMeta,
   type SceneObject,
@@ -65,7 +66,7 @@ export interface Scene3dPluginOptions {
   /** Mark the exposed operations with `exposeTools`. Needs the mcp plugin's `tools.exposed` in the generation. Default true. */
   readonly expose?: boolean | undefined
   /** The plugin's folder, whose built `ui/` (the panel and the tool card) it serves through `ui.module`; tests leave it out. */
-  readonly inventory?: { readonly api: string; readonly web: string } | undefined
+  readonly inventory?: { readonly api: string; readonly web: string; readonly scene?: InventoryItem['scene'] } | undefined
   readonly uiRoot?: string | undefined
   /** How long a burst of file events settles before the scene is read again. Default 60 ms. */
   readonly settleMillis?: number | undefined

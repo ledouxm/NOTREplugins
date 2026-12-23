@@ -13,7 +13,7 @@ const status: Record<string, string> = {
 }
 
 // Only a numeric identifier crosses the boundary. Never relay order details or arbitrary image paths.
-export const readItem = (id: number, inventory: { readonly api: string; readonly web: string }, request: typeof fetch = fetch) => Effect.tryPromise(async signal => {
+export const readItem = (id: number, inventory: { readonly api: string; readonly web: string; readonly scene?: InventoryItem['scene'] }, request: typeof fetch = fetch) => Effect.tryPromise(async signal => {
   const get = (path: string) => request(new URL(path, inventory.api).href, { signal, redirect: 'error' })
   const response = await get('api/objets/' + id)
   if (response.status === 404) return { state: 'missing' as const, item: null }
@@ -36,6 +36,7 @@ export const readItem = (id: number, inventory: { readonly api: string; readonly
     } catch { /* The item still has a useful address without a photo. */ }
   }
   const item: InventoryItem = {
+    ...(inventory.scene ? { scene: inventory.scene } : {}),
     web: new URL(inventory.web).origin, name: row.nom, quantity: row.quantite, status: status[row.statut] ?? row.statut,
     location, code, photo, destination: current ? address : null,
   }
