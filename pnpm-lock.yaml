@@ -98,14 +98,13 @@ importers:
   plugins/project-dashboard: {}
 
   plugins/scene3d:
-    dependencies:
+    devDependencies:
       notrecode-plugin-print3d:
         specifier: workspace:*
         version: link:../print3d
       three:
         specifier: 0.170.0
         version: 0.170.0
-    devDependencies:
       '@types/three':
         specifier: 0.170.0
         version: 0.170.0

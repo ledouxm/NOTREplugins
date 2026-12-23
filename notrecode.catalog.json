@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "plugins": [
+    {
+      "id": "scene3d",
+      "name": "3D scenes",
+      "description": "View and edit collaborative .scene3d files, focus on parts and optionally show workshop inventory cards in chat. Install via CLI with --grant trusted.",
+      "source": "github:ledouxm/NOTREplugins#v0.2.0",
+      "version": "0.2.0",
+      "integrity": "sha256-9e0c554a625bde012deab8d7754e0cd24a30c3863ef9112c9b9280fe11c4e90a",
+      "manifest": "https://raw.githubusercontent.com/ledouxm/NOTREplugins/v0.2.0/plugins/scene3d/notrecode.plugin.json",
+      "path": "plugins/scene3d"
+    }
+  ],
+  "packs": []
+}

@@ -601,7 +601,25 @@ export const scene3dSelection = defineOperation({
   error: Scene3dRefused,
 })
 
+export const InventoryItem = Schema.Struct({
+  web: Schema.String,
+  name: Schema.String, quantity: Schema.NullOr(Schema.Number), status: Schema.String,
+  location: Schema.String, code: Schema.NullOr(Schema.String), photo: Schema.NullOr(Schema.String),
+  destination: Schema.NullOr(Schema.String),
+})
+export type InventoryItem = typeof InventoryItem.Type
+
+export const scene3dInventory = defineOperation({
+  id: 'scene3d.inventory',
+  kind: 'query',
+  description: 'Read one workshop inventory card for a rangement:412 reference in the chat.',
+  input: Schema.Struct({ id: Schema.Int.check(Schema.isGreaterThan(0)) }),
+  output: Schema.Struct({ state: Schema.Literals(['ok', 'missing', 'offline']), item: Schema.NullOr(InventoryItem) }),
+  error: Schema.Never,
+})
+
 export const operations = [
+  scene3dInventory,
   scene3dFiles,
   scene3dRead,
   scene3dCreate,

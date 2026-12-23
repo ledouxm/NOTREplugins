@@ -9,7 +9,7 @@ import { contributeUi } from '@notrecode/runtime-contracts/ui'
 import { migrate } from '@notrecode/storage'
 import { projectsList } from '@notrecode/threads/projects'
 import { insideRoot, makeResolver } from '@notrecode/tools-core/workspace'
-import { Mesh } from 'notrecode-plugin-print3d/mesh'
+import { Mesh } from './mesh.ts'
 import { Clock, Deferred, Duration, Effect, FileSystem, Path, PubSub, Semaphore, Stream } from 'effect'
 import { Base64 } from 'effect/encoding'
 import { SqlClient } from 'effect/sql'
@@ -30,6 +30,7 @@ import {
   type PartLine,
   PersonSelection,
   scene3dAsset,
+  scene3dInventory,
   scene3dCreate,
   scene3dFiles,
   scene3dHistory,
@@ -44,10 +45,13 @@ import {
   scene3dWrite,
   sceneExtension,
 } from './contracts.ts'
+import { readItem } from './inventory.ts'
+import { inventoryPages } from './inventory-refs.ts'
 import { applyOps, describeChange, emptyScene, merge3, parseScene, PatchRefused, revisionOf, sceneText, stamp } from './merge.ts'
 import { kindsOf, partGroups, partOwner, resolveNames } from './parts.ts'
 import { makeVersionStore, migrations } from './store.ts'
 import {
+  inventoryCard,
   scene3dAssemblyCards,
   scene3dAssemblyViews,
   scene3dToolCards,
@@ -61,6 +65,7 @@ export interface Scene3dPluginOptions {
   /** Mark the exposed operations with `exposeTools`. Needs the mcp plugin's `tools.exposed` in the generation. Default true. */
   readonly expose?: boolean | undefined
   /** The plugin's folder, whose built `ui/` (the panel and the tool card) it serves through `ui.module`; tests leave it out. */
+  readonly inventory?: { readonly api: string; readonly web: string } | undefined
   readonly uiRoot?: string | undefined
   /** How long a burst of file events settles before the scene is read again. Default 60 ms. */
   readonly settleMillis?: number | undefined
@@ -127,7 +132,7 @@ type Where = { readonly thread?: string; readonly project?: string }
 export const scene3dPlugin = (options: Scene3dPluginOptions = {}) =>
   definePlugin({
     id: 'scene3d',
-    version: '0.1.0',
+    version: '0.2.0',
     operations: [
       scene3dFiles,
       scene3dRead,
@@ -139,6 +144,7 @@ export const scene3dPlugin = (options: Scene3dPluginOptions = {}) =>
       scene3dShow,
       scene3dParts,
       scene3dAsset,
+      scene3dInventory,
       scene3dMesh,
       scene3dSelect,
       scene3dSelection,
@@ -757,7 +763,8 @@ export const scene3dPlugin = (options: Scene3dPluginOptions = {}) =>
       const ui = options.uiRoot === undefined ? [] : [yield* serveUiFolder({ plugin: 'scene3d', root: options.uiRoot })]
       return [
         ...ui,
-        contributeUi({ plugin: 'scene3d', entries: [studioPanel, viewSceneCommand, scenePathOpener, ...scene3dToolViews, ...scene3dToolCards, ...scene3dAssemblyViews, ...scene3dAssemblyCards] }),
+        ...(options.inventory ? inventoryPages : []),
+        contributeUi({ plugin: 'scene3d', entries: [...(options.inventory ? [inventoryCard] : []), studioPanel, viewSceneCommand, scenePathOpener, ...scene3dToolViews, ...scene3dToolCards, ...scene3dAssemblyViews, ...scene3dAssemblyCards] }),
         contribute(scene3dFiles).impl({ name: 'walk', strength: 'default', run: input => listFiles(input) }),
         contribute(scene3dRead).impl({ name: 'file', strength: 'default', run: input => read(input) }),
         contribute(scene3dCreate).impl({ name: 'file', strength: 'default', run: input => create(input) }),
@@ -767,6 +774,9 @@ export const scene3dPlugin = (options: Scene3dPluginOptions = {}) =>
         contribute(scene3dWatch).impl({ name: 'file', strength: 'default', run: input => watch(input) }),
         contribute(scene3dShow).impl({ name: 'memory', strength: 'default', run: input => show(input) }),
         contribute(scene3dParts).impl({ name: 'file', strength: 'default', run: input => parts(input) }),
+        contribute(scene3dInventory).impl({ name: 'workshop', strength: 'default', run: input => options.inventory
+          ? readItem(input.id, options.inventory)
+          : Effect.succeed({ state: 'offline' as const, item: null }) }),
         contribute(scene3dAsset).impl({ name: 'file', strength: 'default', run: input => asset(input) }),
         contribute(scene3dMesh).impl({ name: 'file', strength: 'default', run: input => mesh(input) }),
         contribute(scene3dSelect).impl({ name: 'memory', strength: 'default', run: input => select(input) }),
@@ -897,6 +907,7 @@ export const scene3dPlugin = (options: Scene3dPluginOptions = {}) =>
                     },
                     { _tag: 'View', operation: scene3dSelect.id, reason: 'the 3D panel tells the thread’s agents what the person selected' },
                     { _tag: 'View', operation: scene3dWatch.id, reason: 'the 3D panel’s live feed of the scene and of what agents point at' },
+                    { _tag: 'View', operation: scene3dInventory.id, reason: 'inline workshop inventory cards' },
                     { _tag: 'View', operation: scene3dAsset.id, reason: 'the 3D panel downloads a part’s cut file with it' },
                     { _tag: 'View', operation: scene3dMesh.id, reason: 'the 3D panel draws a `mesh` object’s model with it' },
                   ],

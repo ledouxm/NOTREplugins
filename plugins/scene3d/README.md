@@ -20,7 +20,7 @@ is [src/contracts.ts](src/contracts.ts), and the design is in [plans/scene3d-ass
 | `scene3d.show`    | mutation | Points at things for the people watching: focus, isolate, kinds, explode, labels, a saved view, a message.       |
 | `scene3d.watch`   | view     | The panel's live feed of the scene and of what agents point at.                                                  |
 | `scene3d.asset`   | view     | A part's cut file, for the panel's download.                                                                     |
-| `scene3d.mesh`    | view     | A `mesh` object's model, read through `print3d`, for the panel to draw.                                          |
+| `scene3d.mesh`    | view     | A `mesh` object's model, read locally, for the panel to draw.                                          |
 | `scene3d.select`  | view     | The panel says what the person selected (kept in memory, never written).                                         |
 | `scene3d.selection` | query  | What the person has selected in the panel of this thread, in the last 30 minutes: what “this one” means.         |
 
@@ -38,6 +38,41 @@ Under each `scene3d.show` and `scene3d.parts` call, the timeline shows a card wi
 
 What the person selects in the panel reaches the thread's agent: each of its turns is told (as a mention in its context)
 and `scene3d.selection` reads it, so “this one” needs no ids.
+
+## Installation
+
+Install the plugin from the NOTREplugins catalog or from a tagged release.
+
+```sh
+notre plugins install github:ledouxm/NOTREplugins#v0.2.0 --path plugins/scene3d --grant trusted
+```
+
+Review the code before granting in-process access. Scene viewing and mesh loading work without Print3D.
+Creating print plates requires the Print3D plugin. The release includes the mesh parser from
+`plugins/print3d/src/mesh.ts` and the built web views. Keep the two parser copies in sync.
+
+## Atelier inventory
+
+Inventory cards are off by default. To enable them, configure a compatible inventory service.
+Use origins without credentials, paths or query strings. Only the web origin is sent to the browser.
+
+```sh
+notre plugins configure scene3d '{"inventory":{"api":"http://127.0.0.1:4380","web":"https://atelier.example.org"}}'
+```
+
+The service must provide `GET /api/objets/<id>` and optional JPEG photos at `/images/<id>.jpg`.
+The web app must handle `/#objet/<id>` and `/atelier.html#adresse/<code>`.
+Only enable this on an installation where chat participants may read inventory details.
+
+Write `rangement:412` in a chat answer to show item #412. The `markdown.inline:rangement` slot reads
+`scene3d.inventory` from the configured inventory service when mounted. It displays the photo when available,
+quantity, status and location. The title opens the inventory record. The 3D link opens the live Atelier page at
+`https://atelier.example.org/atelier.html#adresse/T-B1` for that drawer. A temporary location takes precedence
+over the planned destination. An unconfirmed address is marked as planned. Use one explicit reference per item, including in lists and tables. For older agent replies, the timeline also
+recognizes #numbers in the ID column of tables with French material and location headings, and at the start
+of list items under inventory headings. This applies only to the page view of messages.list and messages.watch.
+The original transcript, tool output and ordinary ticket numbers stay unchanged.
+For objects in a file-backed scene, use `scene3d.show` with that file's path and the object ids in `focus`.
 
 ## Assemblies
 

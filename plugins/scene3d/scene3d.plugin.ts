@@ -1,5 +1,6 @@
 import { definePlugin } from '@notrecode/kernel/plugin'
-import { Effect, Path } from 'effect'
+import { PluginControl } from '@notrecode/runtime-contracts/services'
+import { Effect, Option, Path, Schema } from 'effect'
 import { scene3dPlugin } from './src/plugin.ts'
 
 /**
@@ -9,6 +10,19 @@ import { scene3dPlugin } from './src/plugin.ts'
  */
 const plugin = scene3dPlugin()
 
+const origin = Schema.String.check(Schema.makeFilter(value => {
+  try {
+    const url = new URL(value)
+    return ['https:', 'http:'].includes(url.protocol) && (value === url.origin || value === url.origin + '/')
+  } catch { return false }
+}))
+export const configSchema = Schema.Struct({
+  inventory: Schema.optionalKey(Schema.Struct({
+    api: origin.annotate({ description: 'Inventory HTTP(S) origin reachable from the server.' }),
+    web: origin.annotate({ description: 'Atelier HTTP(S) origin reachable from the browser.' }),
+  })),
+})
+
 export default definePlugin({
   id: plugin.id,
   version: plugin.version,
@@ -16,6 +30,9 @@ export default definePlugin({
   setup: Effect.gen(function* () {
     const path = yield* Path.Path
     const uiRoot = yield* path.fromFileUrl(new URL('.', import.meta.url))
-    return yield* scene3dPlugin({ uiRoot }).setup
+    const control = yield* Effect.serviceOption(PluginControl)
+    const raw = Option.isSome(control) ? yield* control.value.settingsOf('scene3d') : undefined
+    const { inventory } = yield* Schema.decodeUnknownEffect(configSchema)(raw ?? {})
+    return yield* scene3dPlugin({ uiRoot, inventory }).setup
   }),
 })

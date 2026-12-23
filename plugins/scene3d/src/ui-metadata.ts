@@ -135,3 +135,12 @@ export const scene3dAssemblyCards = assemblyTools.map(
       source: { _tag: 'Island', module: 'notrecode-plugin-scene3d/ui/assembly-card', path: 'ui/assembly-card.js', style: 'ui/assembly-card.css' },
     }) satisfies UiContribution,
 )
+
+export const inventoryCard = {
+  _tag: 'SlotItem',
+  plugin: 'scene3d',
+  slot: 'markdown.inline:rangement',
+  id: 'scene3d.inventory',
+  title: 'Rangement',
+  source: { _tag: 'Island', module: 'notrecode-plugin-scene3d/ui/inventory-card', path: 'ui/inventory-card.js', style: 'ui/inventory-card.css' },
+} satisfies UiContribution

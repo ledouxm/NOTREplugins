@@ -58,5 +58,14 @@ has the details.
 
 ## Install elsewhere
 
+The public catalog currently lists [Scene3D](plugins/scene3d/README.md). Add it to Discover with
+
+```sh
+notre plugins catalog add-source github:ledouxm/NOTREplugins --name NOTREplugins
+```
+
+Review the plugin before granting trusted access. Scene3D runs in the host process. Inventory access is opt-in.
+
+
 `notre plugins install github:ledouxm/NOTREplugins#main --path plugins/printers
 --grant trusted` (the plugin runs processes and opens sockets, so it runs in-process).
